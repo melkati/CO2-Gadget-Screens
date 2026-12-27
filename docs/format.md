@@ -21,6 +21,26 @@ It follows the draft of [issue 335](https://github.com/melkati/CO2-Gadget/issues
 - `description` is another addition, at the top level.
 - Items of an unknown type are skipped with a warning. Any other mistake rejects the file.
 
+## Firmware in progress
+
+The reader of the firmware is being written in the branch `feat/screen-json`. This is what its unfinished code of 2026-12-27 does in another way. It can still change, so it has not been copied here:
+
+| Subject | Here (draft of the issue) | Firmware in progress |
+|---|---|---|
+| `y` of the big font | Bottom of the digits | Top, as in the other fonts |
+| `align` of the big font | Only `right` | The three, `left` by default |
+| Small `value` | With units, icon and "PM" | Only the number: units, icon and label are other items, and there is no item for the temperature and humidity icons |
+| `units` | Font set by the measurement, and "PM" for PM2.5 | Font set by `font`, and "ug/m3" for PM2.5 |
+| Value without its sensor | Not drawn | `--` |
+| `source` | Also `pm1`, `pm4`, `pm10` | `co2`, `temperature`, `humidity`, `pm25` |
+| Battery voltage | `batteryVoltage` | `voltage` |
+| `rect` | `width`, `height`, `radius` | `w`, `h`, without `radius`. A filled one is the background of the texts on it |
+| Color names | Those of TFT_eSPI | `black`, `white`, `gray`, `red`, `orange`, `yellow`, `green`, `cyan`, `blue`. `auto` also in lines and rectangles |
+| Unknown `type` | Skipped with a warning | The file is rejected |
+| Limits | 200 characters per text | 4096 bytes, 32 items, 32 characters per text and 256 bytes in all, only ASCII and "°" in `text`, 16 characters in `id` and 32 in `name` |
+
+With that code, the four built-in screens could not be written as files with the same look: they need the icons of temperature and humidity, "PM" as units and, for the summary, the other particle sizes.
+
 ## To do when the format is final
 
 1. Adapt `src/format.js`, the files of `screens/` and this page. Nothing else should depend on the names.
