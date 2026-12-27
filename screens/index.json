@@ -180,21 +180,6 @@
       }
     },
     {
-      "id": "night",
-      "name": "Night",
-      "author": "CO2 Gadget (example)",
-      "license": "GPL-3.0-or-later",
-      "description": "Dim red, to leave it on the bedside table.",
-      "display": "tft",
-      "builtIn": false,
-      "provisional": true,
-      "files": {
-        "240x135": "night/240x135.json",
-        "320x170": "night/320x170.json",
-        "320x240": "night/320x240.json"
-      }
-    },
-    {
       "id": "room",
       "name": "Living room",
       "author": "CO2 Gadget",
