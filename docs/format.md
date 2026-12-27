@@ -1,6 +1,6 @@
 # Format of the screens
 
-The files of `screens/` use format 1 of the firmware. Its reference is `docs/screens.md` in CO2-Gadget, which for now is only in the branch `feat/screen-json` ([issue 335](https://github.com/melkati/CO2-Gadget/issues/335)), not merged yet. This repository follows its commit `58d2e89`.
+The files of `screens/` use format 1 of the firmware. Its reference is `docs/screens.md` in CO2-Gadget, which for now is only in the branch `feat/screen-json` ([issue 335](https://github.com/melkati/CO2-Gadget/issues/335)), not merged yet. This repository follows its commit `04a1d01`.
 
 | File | Source |
 |---|---|

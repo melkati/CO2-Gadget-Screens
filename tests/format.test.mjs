@@ -52,6 +52,7 @@ test("valid files", () => {
     withItems({ ...text, source: "pm25", color: "auto" }, { ...rect, source: "co2", color: "auto" }, { ...line, source: "co2", color: "auto" }),
     withItems({ ...rect, width: 240, height: 135, radius: 67, fill: true }, { ...rect, radius: 5 }),
     withItems(...repeat(7, { ...text, text: "x".repeat(32) }), { ...text, text: "x".repeat(24) }), // 256 bytes
+    withItems(...repeat(7, { ...text, text: "x".repeat(32) }), { ...text, text: "°".repeat(12) }), // The same, with 2 bytes for each °
   ];
   for (const file of files) {
     parseScreen(file);
@@ -67,7 +68,7 @@ test("the device and the schema reject the same files", () => {
     author: ["x".repeat(65), 5],
     license: ["x".repeat(65), false],
     display: [undefined, "eink"],
-    size: [undefined, [240], [135, 240], [240, 135, 1], "240x135"],
+    size: [undefined, [240], [135, 240], [240, 135, 1], "240x135", ["240", "135"], [240.5, 135], [true, 135], [[240], 135], { 0: 240, 1: 135 }],
     background: ["auto", "gray", "silver", "#12345", "#12345g", 0],
     items: [undefined, [], {}, repeat(33, icons)],
   };

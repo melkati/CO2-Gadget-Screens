@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Compares the built-in screens with captures of real devices, pixel by pixel.
+// Compares the screens with captures of real devices, pixel by pixel.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -29,7 +29,16 @@ const CAPTURES = {
   "summary-240x135": ttgo,
 };
 
-// The captures are older than the "PM" and "2.5" next to the big value: then there was only "PM", in
+// The files of these screens align the humidity to the right, and the built-in screens reserve a fixed
+// width for it. In 240x135, the same happens with the CO2 of the particles screen
+function asBuiltIn(screen, humidity, co2X) {
+  const places = { humidity: screen.width - (humidity < 99.5 ? 60 : 70) };
+  if (screen.id === "particles" && screen.width === 240) places.co2 = co2X;
+  const isMoved = ({ type, source, font }) => type === "value" && font === "small" && source in places;
+  return screen.id === "summary" ? screen : { ...screen, items: screen.items.map((item) => (isMoved(item) ? { ...item, x: places[item.source], align: "left" } : item)) };
+}
+
+// The first captures are older than the "PM" and "2.5" next to the big value: then there was only "PM", in
 // the place of "2.5"
 const isLabel = (item) => item.type === "text" && item.source === "pm25";
 function withOldLabel(screen) {
@@ -43,7 +52,7 @@ for (const [name, data] of Object.entries(CAPTURES)) {
     const [id, size] = name.split("-");
     const capture = decodePNG(file(`tests/captures/${name}.png`));
     const shown = { ...SAMPLE_DATA, ...data };
-    let screen = parseScreen(file(`screens/${id}/${size}.json`).toString());
+    let screen = asBuiltIn(parseScreen(file(`screens/${id}/${size}.json`).toString()), data.humidity, 86);
     if (id === "particles") {
       // The new label only changes its place
       const now = renderScreen(screen, shown);
@@ -79,3 +88,47 @@ for (const [name, data] of Object.entries(CAPTURES)) {
     }
   });
 }
+
+// Several captures of a TTGO T-Display in one image: one screen in each row, and the same readings in
+// each column. They have the real colors, except the red of some isolated pixels, lost when it is read
+const COLUMNS = [
+  { co2: 1000, humidity: 48 },
+  { co2: 1000, humidity: 100 },
+  { co2: 2505, humidity: 99 },
+  { co2: null, temperature: null, humidity: null },
+  { co2: 834, humidity: 48 },
+  { co2: 834, humidity: 48 },
+  { co2: 1000, humidity: 100 },
+];
+const ROWS = { main: [0, 1, 2, 3, 4, 5, 6], climate: [1, 3, 5], particles: [1, 3, 5], summary: [1, 3] };
+const NOISE = 20; // Pixels of each capture
+
+function compareSheet(name, columns, prepare) {
+  const sheet = decodePNG(file(`tests/captures/${name}.png`));
+  Object.entries(ROWS).forEach(([id, used], row) => {
+    for (const column of used.filter((number) => columns.includes(number))) {
+      const { screen, data } = prepare(parseScreen(file(`screens/${id}/240x135.json`).toString()), column);
+      const { pixels } = renderScreen(screen, { ...SAMPLE_DATA, ...ttgo, status: status(-55), temperature: 22.5, ...COLUMNS[column], ...data });
+      let noise = 0;
+      pixels.forEach((color, i) => {
+        const [x, y] = [i % 240, Math.floor(i / 240)];
+        const start = ((row * 141 + y) * sheet.width + column * 246 + x) * 3;
+        const [red, green, blue] = sheet.data.subarray(start, start + 3);
+        const place = `${id}, column ${column}, at ${x},${y}`;
+        assert.deepEqual([green >> 2, blue >> 3], [(color >> 5) & 63, color & 31], place);
+        if (red >> 3 !== color >> 11) noise++;
+      });
+      assert.ok(noise <= NOISE, `${id}, column ${column}: ${noise} pixels with another red`);
+    }
+  });
+}
+
+test("screens read from files", () => compareSheet("files-ttgo", [0, 1, 2, 3, 4, 5, 6], (screen) => ({ screen, data: {} })));
+
+// Without the column without readings, where the built-in screens do not show "--"
+test("built-in screens, with the new label and 100% of humidity", () =>
+  compareSheet("built-in-ttgo", [0, 1, 2, 4, 5, 6], (screen, column) => ({
+    screen: asBuiltIn(screen, COLUMNS[column].humidity, column === 1 ? 81 : 86),
+    // The setting of the particles was on without a sensor. The orange WiFi icon has a medium signal
+    data: { pm25: screen.id === "particles" ? null : noSensor, status: status(screen.id === "main" && [1, 2, 4].includes(column) ? -65 : -55) },
+  })));

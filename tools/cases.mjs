@@ -17,6 +17,7 @@ export const CASES = Object.fromEntries(
     "No particles": NO_PARTICLES,
     "Only CO2": { ...NO_PARTICLES, temperature: undefined, humidity: undefined },
     "No CO2": { co2: undefined },
+    Longest: { co2: 9999, temperature: -28.8, humidity: 100, pm1: 1000, pm25: 1000, pm4: 1000, pm10: 1000 },
     Fahrenheit: { temperature: -28.8, fahrenheit: true },
   }).map(([name, data]) => [name, { ...SAMPLE_DATA, ...data }]),
 );
