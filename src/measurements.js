@@ -53,6 +53,7 @@ export function unitsText(source, data) {
 
 export function measurementColor(source, data) {
   const value = data[source];
+  if (value == null || (source === "co2" && value === 0)) return COLORS.white; // Without a reading
   switch (source) {
     case "co2":
       return value < data.co2OrangeRange ? COLORS.green : value < data.co2RedRange ? COLORS.orange : COLORS.red;
@@ -64,7 +65,6 @@ export function measurementColor(source, data) {
       if (value <= 60) return COLORS.lightgrey;
       return value < 75 ? COLORS.skyblue : COLORS.blue;
     case "pm25":
-      if (value == null) return COLORS.white;
       return value <= 15 ? COLORS.green : value <= 37 ? COLORS.orange : COLORS.red;
     default:
       return COLORS.white; // The limits are only for PM2.5

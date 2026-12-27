@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { COLORS, blend } from "../src/colors.js";
 import { FormatError, parseScreen } from "../src/format.js";
-import { SAMPLE_DATA, measurementText } from "../src/measurements.js";
+import { SAMPLE_DATA, SOURCES, measurementColor, measurementText } from "../src/measurements.js";
 import { renderScreen } from "../src/render.js";
 import { Surface } from "../src/surface.js";
 import { buildIndex } from "../tools/build-index.mjs";
@@ -136,7 +136,7 @@ test("mistakes that the schema cannot find", () => {
 
 test("items without their sensor are not drawn, and without a reading they are --", () => {
   const blank = pixels([], {}, { items: [{ ...line, color: "black" }] }).pixels;
-  const all = [value, units, text, line, rect].map((item) => ({ ...item, source: "pm25" }));
+  const all = [value, units, text, line, rect, icons, { ...icons, type: "battery" }].map((item) => ({ ...item, source: "pm25" }));
   assert.deepEqual(pixels(all, { pm25: undefined }).pixels, blank);
   for (const source of ["co2", "temperature", "humidity", "pm25"]) {
     assert.deepEqual(pixels([{ ...value, source, color: "white" }], { [source]: null }).pixels, pixels([{ ...text, text: "--" }]).pixels);
@@ -183,6 +183,7 @@ test("texts and colors follow the firmware", () => {
   assert.equal(measurementText("temperature", { temperature: 20, fahrenheit: true }), "68.0");
   assert.equal(measurementText("temperature", { temperature: 40, fahrenheit: true }), "104");
   assert.equal(measurementText("humidity", { humidity: 7 }), "7");
+  for (const source of SOURCES) assert.equal(measurementColor(source, { ...SAMPLE_DATA, [source]: null }), COLORS.white);
   assert.equal(parseScreen({ ...base, background: "#101830" }).background, 0x10c6);
   assert.equal(blend(0, 0xffff, 0x1234), 0x1234);
   assert.equal(blend(128, 0x0000, 0xffff), 0x7bef);

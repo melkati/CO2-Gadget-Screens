@@ -1,12 +1,12 @@
 # Format of the screens
 
-The files of `screens/` use format 1 of the firmware. Its reference is `docs/screens.md` in CO2-Gadget, which for now is only in the branch `feat/screen-json` ([issue 335](https://github.com/melkati/CO2-Gadget/issues/335)), not merged yet. This repository follows its commit `b300d8a`.
+The files of `screens/` use format 1 of the firmware. Its reference is `docs/screens.md` in CO2-Gadget, which for now is only in the branch `feat/screen-json` ([issue 335](https://github.com/melkati/CO2-Gadget/issues/335)), not merged yet. This repository follows its commit `58d2e89`.
 
 | File | Source |
 |---|---|
 | `docs/screen-v1.schema.json` | Exact copy of the schema of the firmware |
 | `screens/` `main`, `climate`, `particles`, `summary`, `co2-tile`, `room` | Exact copies of `docs/screens/examples/` |
-| `screens/` `co2-only`, `night`, `tiles` | Examples of this repository |
+| The other folders of `screens/` | Designs of this repository |
 
 ## How the files are checked
 
@@ -19,7 +19,7 @@ The schema does not find these mistakes. `src/format.js` does:
 - All the texts and labels together: 256 bytes at most, counting one more for each one.
 - Files of more than 4096 bytes, and objects or lists inside a property that the format does not know.
 
-`src/format.js` is stricter than the device in one thing: the numbers of `size` must be numbers, not texts. It is less strict in another: it accepts whole numbers written with decimals (`10.0`), and the device should not.
+`src/format.js` is less strict than the device in one thing: it accepts whole numbers written with decimals (`10.0`), and the device should not.
 
 ## When the firmware is merged
 

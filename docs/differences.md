@@ -1,6 +1,6 @@
 # Differences with the device
 
-Reference: `CO2_Gadget_TFT.h` in CO2-Gadget `b300d8a` (branch `feat/screen-json`, not merged yet) and TFT_eSPI 2.5.43.
+Reference: `CO2_Gadget_TFT.h` in CO2-Gadget `58d2e89` (branch `feat/screen-json`, not merged yet) and TFT_eSPI 2.5.43.
 
 ## What has been checked
 
@@ -18,7 +18,6 @@ The captures are in `tests/captures/` and `node --test` repeats the comparison. 
 
 - **Panel**: brightness, contrast, viewing angle and real colors are not simulated.
 - **Built-in screens**: the device draws them without a file, so they follow its preferences and use the space of a missing sensor. The previews are the files, which always show the same measurements in the same place. Without a reading, the files show `--`, and the built-in screens `0.0°C` and `0%`, or nothing for the CO2.
-- **`icons`, `battery` and `batteryVoltage` with a `source`**: without that sensor they are not drawn here, as the reference of the format says. The firmware `b300d8a` draws them.
 - **Preferences** to hide the battery or the status icons are not in the sample data, except the battery voltage, which is hidden as in the device by default. To hide the others, leave out `battery` or `status`.
 - **Status icons**: without the warnings (red or orange borders) and without the captive portal circle. Only the default icon set (Minimal Line).
 - **Changes of a value**: the previews always draw the whole screen. The device only draws again what changes, so a line, rectangle or icon in the place of a value can disappear there.
