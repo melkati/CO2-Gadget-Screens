@@ -6,7 +6,7 @@
       "name": "Main",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
-      "description": "CO₂ with temperature, particles and humidity. The default screen of the device.",
+      "description": "CO2 with temperature, PM2.5 and humidity, as the main screen without changes in the preferences",
       "display": "tft",
       "builtIn": true,
       "provisional": true,
@@ -21,7 +21,7 @@
       "name": "Climate",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
-      "description": "Temperature as the main value, with CO₂ and humidity.",
+      "description": "Temperature, with CO2 and humidity",
       "display": "tft",
       "builtIn": true,
       "provisional": true,
@@ -36,7 +36,7 @@
       "name": "Particles",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
-      "description": "PM2.5 as the main value. Needs a particle sensor.",
+      "description": "PM2.5, with temperature, CO2 and humidity. Needs a particle sensor",
       "display": "tft",
       "builtIn": true,
       "provisional": true,
@@ -51,7 +51,7 @@
       "name": "Summary",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
-      "description": "All the measurements at a glance, in two columns.",
+      "description": "All the measurements, in two columns",
       "display": "tft",
       "builtIn": true,
       "provisional": true,
@@ -77,6 +77,19 @@
       }
     },
     {
+      "id": "co2-tile",
+      "name": "CO2 on a coloured tile",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "The colour of the tile is the one of the CO2 level",
+      "display": "tft",
+      "builtIn": false,
+      "provisional": true,
+      "files": {
+        "240x135": "co2-tile/240x135.json"
+      }
+    },
+    {
       "id": "night",
       "name": "Night",
       "author": "CO2 Gadget (example)",
@@ -88,6 +101,19 @@
       "files": {
         "240x135": "night/240x135.json",
         "320x170": "night/320x170.json"
+      }
+    },
+    {
+      "id": "room",
+      "name": "Living room",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "Temperature of a room, with its name",
+      "display": "tft",
+      "builtIn": false,
+      "provisional": true,
+      "files": {
+        "240x135": "room/240x135.json"
       }
     },
     {

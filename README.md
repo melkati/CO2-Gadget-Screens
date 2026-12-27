@@ -2,7 +2,7 @@
 
 Gallery of screens for the display of the [CO2 Gadget](https://github.com/melkati/CO2-Gadget), with a preview of each one drawn in the browser. It is part of [issue 335](https://github.com/melkati/CO2-Gadget/issues/335).
 
-**Draft.** The name of this repository, the file format and the example screens are provisional, and the files cannot be installed on a device yet.
+**Draft.** The name of this repository and the example screens are provisional. The files use [format 1](docs/format.md) of the firmware, but the version that reads them is not published yet, so they cannot be installed on a device.
 
 ## Use
 
@@ -23,6 +23,7 @@ node tools/serve.mjs
 | `src/render.js` | Draws a screen. `renderScreen()` returns the pixels and `paintScreen()` draws them on a canvas |
 | `src/smooth-font.js`, `src/surface.js`, `src/colors.js` | The functions of TFT_eSPI that the firmware uses |
 | `src/measurements.js`, `src/displays.js` | Texts, colors and thresholds of the measurements, sample data, and the supported displays |
+| `docs/screen-v1.schema.json`, `tools/schema.mjs` | Schema of the firmware, and a small validator for the tests |
 | `src/generated/` | Fonts and icons of the firmware. Do not edit |
 | `screens/<id>/<size>.json` | The screens. `screens/index.json` lists them |
 | `docs/` | [Format](docs/format.md) and [differences with the device](docs/differences.md) |
@@ -42,7 +43,7 @@ paintScreen(canvas, parseScreen(json), { data: { ...SAMPLE_DATA, co2: 1200 }, sc
 It needs Node.js 22.2 or later.
 
 ```bash
-node --test                    # compares the built-in screens with captures of real devices
+node --test                    # checks every screen, and compares the built-in ones with captures of real devices
 node tools/build-index.mjs     # after adding or changing files in screens/
 node tools/convert-assets.mjs --firmware ../CO2-Gadget --ref origin/development   # after a change of fonts or icons in the firmware
 ```

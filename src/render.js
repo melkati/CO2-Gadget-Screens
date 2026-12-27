@@ -1,44 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Draws a screen (the result of parseScreen()) with some data, as CO2_Gadget_TFT.h does. As in the
-// firmware, each piece is drawn on a small opaque image and then copied to its place, so a later
-// item hides what is below it.
+// Draws a screen (the result of parseScreen()) with some data, as drawScreen() and drawFileItem() in
+// CO2_Gadget_TFT.h. As in the firmware, each piece is drawn on a small opaque image and then copied
+// to its place, so a later item hides what is below it.
 
 import { COLORS } from "./colors.js";
 import { DISPLAYS } from "./displays.js";
 import { ICONS } from "./generated/icons.js";
-import {
-  PARTICLE_NAMES,
-  SAMPLE_DATA,
-  batteryVoltageColor,
-  isParticles,
-  mainText,
-  measurementColor,
-  secondaryText,
-  temperatureUnit,
-} from "./measurements.js";
+import { SAMPLE_DATA, batteryVoltageColor, measurementColor, measurementText, unitsText } from "./measurements.js";
 import { loadFont } from "./smooth-font.js";
 import { Surface } from "./surface.js";
 
 const ICON_COLOR = COLORS.cyan; // iconDefaultColor
 const MEASUREMENT_ICONS = { temperature: ICONS.iconTemperature, humidity: ICONS.iconHumidity };
+const MEASUREMENT_ICON_WIDTH = 18; // With the space before the text
+const SMALL_FONT_HEIGHT = 21;
 
 // Returns a Surface. It does not need a browser
 export function renderScreen(screen, data = SAMPLE_DATA) {
   const display = DISPLAYS[`${screen.width}x${screen.height}`];
   if (!display) throw new Error(`There is no display of ${screen.width}x${screen.height}`);
   const surface = new Surface(screen.width, screen.height, screen.background);
-  const context = {
-    surface,
-    data,
-    display,
-    background: screen.background,
-    font: (role) => loadFont(display.fonts[role]),
-  };
-  for (const item of screen.items) {
-    if (item.source && data[item.source] === undefined) continue; // Without its sensor
-    DRAW[item.kind](context, item);
-  }
+  const font = (role) => loadFont(display.fonts[role]);
+  screen.items.forEach((item, index) => {
+    if (isHidden(item, data)) return;
+    const background = itemBackground(screen, index, data);
+    DRAW[item.type]({ surface, data, display, font, background, color: itemColor(item, data) }, item);
+  });
   return surface;
 }
 
@@ -50,71 +38,38 @@ export function paintScreen(canvas, screen, { data = SAMPLE_DATA, scale = 1 } = 
   canvas.getContext("2d").putImageData(new ImageData(image.data, image.width, image.height), 0, 0);
 }
 
+// Without the sensor of its source, nothing of the item is drawn
+const isHidden = ({ source }, data) => source !== null && data[source] === undefined;
+const itemColor = ({ color, source }, data) => color ?? measurementColor(source, data);
+
+// Color of the last filled rectangle before the item that contains its x, y, or the one of the screen.
+// The column after the rectangle also counts, for the texts aligned to its right end
+function itemBackground({ items, background }, index, data) {
+  const { x, y } = items[index];
+  const below = items
+    .slice(0, index)
+    .findLast((item) => item.type === "rect" && item.fill && !isHidden(item, data) && x >= item.x && x <= item.x + item.width && y >= item.y && y < item.y + item.height);
+  return below ? itemColor(below, data) : background;
+}
+
 const DRAW = {
-  // showMainValue()
-  bigValue({ surface, data, display, background, font }, item) {
-    const text = mainText(item.source, data) || (isParticles(item.source) ? "--" : "");
-    if (!text) return;
-    const color = item.color ?? measurementColor(item.source, data);
-    const big = font("big");
-    const digitWidth = big.textWidth("0");
-    const height = big.height - display.bigFontBelowBaseline;
-    const top = Math.max(0, item.y - height);
-    const left = Math.max(0, item.x - digitWidth * 4);
-    let x = item.x;
-    for (const character of [...text].reverse()) {
-      const isDigit = character >= "0" && character <= "9";
-      let width = digitWidth;
-      if (character === ".") width = big.textWidth(character);
-      if (character === "-") width = Math.floor(digitWidth / 2);
-      x -= width;
-      const sprite = new Surface(width, height, background);
-      if (character === "-") {
-        sprite.fillRect(Math.floor(width / 8), Math.floor((height * 2) / 3), Math.floor((width * 3) / 4), Math.floor(height / 12), color);
-      } else {
-        big.draw(sprite, character, width - big.textWidth(character, isDigit), 0, color, background);
-      }
-      surface.push(sprite, x, top);
-    }
-    surface.fillRect(left, top, x - left, height, background);
+  value(context, item) {
+    const text = measurementText(item.source, context.data) || "--";
+    if (item.font === "big") drawBigText(context, item, text);
+    else drawText(context, item, item.label + text + (item.units ? unitsText(item.source, context.data) : ""), MEASUREMENT_ICONS[item.icon && item.source]);
   },
 
-  // showMainUnits()
-  units({ surface, data, background, font }, item) {
-    const color = item.color ?? measurementColor(item.source, data);
-    if (item.source === "co2") {
-      drawText(surface, font("mini"), "ppm", item.x, item.y, color, background);
-      return;
-    }
-    let text = "PM";
-    if (item.source === "temperature") text = temperatureUnit(data);
-    if (item.source === "humidity") text = "%";
-    drawText(surface, font("small"), text, item.x, item.y - 4, color, background); // Same baseline as "ppm"
+  units(context, item) {
+    drawText(context, item, unitsText(item.source, context.data));
   },
 
-  // showSecondaryValue()
-  smallValue({ surface, data, background, font }, item) {
-    let text = secondaryText(item.source, data);
-    if (!text) return;
-    text = (item.label ?? defaultLabel(item.source)) + text;
-    const icon = item.icon ? MEASUREMENT_ICONS[item.source] : undefined;
-    const small = font("small");
-    const width = (icon ? 18 : 0) + drawnWidth(small, text);
-    let x = alignedLeft(item, width);
-    if (icon) {
-      icon.forEach((color, index) => surface.pixel(x + (index % 16), item.y + (index >> 4), color || background));
-      x += 18;
-    }
-    drawText(surface, small, text, x, item.y, item.color ?? measurementColor(item.source, data), background);
-  },
-
-  text({ surface, background, font }, item) {
-    const small = font("small");
-    drawText(surface, small, item.text, alignedLeft(item, drawnWidth(small, item.text)), item.y, item.color, background);
+  text(context, item) {
+    if (item.font === "big") drawBigText(context, item, item.text);
+    else drawText(context, item, item.text);
   },
 
   // showBatteryIcon()
-  batteryIcon({ surface, data: { battery }, background }, item) {
+  battery({ surface, data: { battery }, background }, item) {
     if (!battery || battery.voltage < 1) return;
     let color = battery.level < 20 ? COLORS.red : COLORS.silver;
     if (battery.voltage > 4.5) color = ICON_COLOR; // Charging
@@ -139,7 +94,7 @@ const DRAW = {
   },
 
   // drawStatusIconStrip(). Each icon has its own place, and it is empty when that function is off
-  statusIcons({ surface, data: { status }, display, background }, item) {
+  icons({ surface, data: { status }, display, background }, item) {
     if (!status) return;
     const sprite = new Surface(5 * 24, 22, background);
     const icons = [
@@ -159,22 +114,13 @@ const DRAW = {
     surface.push(sprite, item.x, item.y);
   },
 
-  line({ surface }, item) {
-    surface.drawLine(item.x, item.y, item.x2, item.y2, item.color);
+  line({ surface, color }, { x, y, x2, y2 }) {
+    surface.drawLine(x, y, x2, y2, color);
   },
 
-  rect({ surface }, { x, y, width, height, radius, fill, color }) {
-    if (!fill) {
-      surface.drawRoundRect(x, y, width, height, radius, color);
-      return;
-    }
-    // The outlines of the corners, filled row by row
-    const mask = new Surface(width, height);
-    mask.drawRoundRect(0, 0, width, height, radius, 1);
-    for (let row = 0; row < height; row++) {
-      const start = mask.pixels.subarray(row * width, (row + 1) * width).indexOf(1);
-      if (start >= 0) surface.fillRect(x + start, y + row, width - 2 * start, 1, color);
-    }
+  rect({ surface, color }, { x, y, width, height, radius, fill }) {
+    if (fill) surface.fillRoundRect(x, y, width, height, radius, color);
+    else surface.drawRoundRect(x, y, width, height, radius, color);
   },
 };
 
@@ -186,17 +132,39 @@ function wifiIcon(rssi) {
   return [ICONS.iconWiFiLow, COLORS.blue];
 }
 
-const defaultLabel = (source) => (source === "pm25" ? "PM " : isParticles(source) ? `${PARTICLE_NAMES[source]} ` : "");
-const drawnWidth = (font, text) => font.leftMargin(text) + font.textWidth(text);
+// Part of width that is on the left of x
+const beforeX = ({ align }, width) => (align === "right" ? width : align === "center" ? Math.floor(width / 2) : 0);
 
-function alignedLeft({ x, align }, width) {
-  if (align === "right") return x - width;
-  return align === "center" ? x - Math.floor(width / 2) : x;
+// drawCanvasText() and drawMeasurementIcon()
+function drawText({ surface, font, background, color }, item, text, icon) {
+  const letters = font(item.font);
+  const margin = letters.leftMargin(text);
+  const iconWidth = icon ? MEASUREMENT_ICON_WIDTH : 0;
+  const x = item.x - beforeX(item, iconWidth + margin + letters.textWidth(text)) + iconWidth;
+  surface.fillRect(x, item.y, margin, letters.height, background);
+  surface.push(letters.render(text, color, background), x + margin, item.y);
+  if (!icon) return;
+  const sprite = new Surface(iconWidth, SMALL_FONT_HEIGHT, background);
+  icon.forEach((pixel, index) => pixel && sprite.pixel(index % 16, index >> 4, pixel));
+  surface.push(sprite, x - iconWidth, item.y);
 }
 
-// drawCanvasText()
-function drawText(surface, font, text, x, y, color, background) {
-  const margin = font.leftMargin(text);
-  surface.fillRect(x, y, margin, font.height, background);
-  surface.push(font.render(text, color, background), x + margin, y);
+// drawBigText(). The font does not have the hyphen
+function drawBigText({ surface, display, font, background, color }, item, text) {
+  const big = font("big");
+  const height = big.height - display.bigFontBelowBaseline;
+  const digitWidth = big.textWidth("0");
+  const widthOf = (character) => (character === "." ? big.textWidth(".") : character === "-" ? Math.floor(digitWidth / 2) : digitWidth);
+  let x = item.x - beforeX(item, [...text].reduce((sum, character) => sum + widthOf(character), 0));
+  for (const character of text) {
+    const width = widthOf(character);
+    const sprite = new Surface(width, height, background);
+    if (character === "-") {
+      sprite.fillRect(Math.floor(width / 8), Math.floor((height * 2) / 3), Math.floor((width * 3) / 4), Math.floor(height / 12), color);
+    } else {
+      big.draw(sprite, character, width - big.textWidth(character, character !== "."), 0, color, background);
+    }
+    surface.push(sprite, x, item.y);
+    x += width;
+  }
 }

@@ -21,10 +21,7 @@ export const SAMPLE_DATA = {
   status: { ble: true, bthome: false, wifiRSSI: -55, mqtt: true, espNow: false },
 };
 
-export const PARTICLE_NAMES = { pm1: "PM1", pm25: "PM2.5", pm4: "PM4", pm10: "PM10" };
-export const SOURCES = ["co2", "temperature", "humidity", ...Object.keys(PARTICLE_NAMES)];
-
-export const isParticles = (source) => Object.hasOwn(PARTICLE_NAMES, source);
+export const SOURCES = ["co2", "temperature", "humidity", "pm1", "pm25", "pm4", "pm10"];
 
 // String(float, decimals) of Arduino: at least decimals + 2 characters
 const fixed = (value, decimals) => {
@@ -34,10 +31,9 @@ const fixed = (value, decimals) => {
 };
 
 const shownTemperature = (data) => (data.fahrenheit ? data.temperature * 1.8 + 32 : data.temperature);
-export const temperatureUnit = (data) => (data.fahrenheit ? "°F" : "°C");
 
-// Without units, for the big font. Empty when there is no reading
-export function mainText(source, data) {
+// getMeasurementText(), without units. Empty when there is no reading
+export function measurementText(source, data) {
   const value = data[source];
   if (value == null) return "";
   if (source === "co2") return value === 0 || value > 9999 ? "" : String(value);
@@ -48,16 +44,11 @@ export function mainText(source, data) {
   return String(Math.round(value));
 }
 
-// With units, for the small font
-export function secondaryText(source, data) {
-  if (source === "co2") {
-    const text = mainText(source, data);
-    return text && `${text}ppm`;
-  }
-  if (isParticles(source)) return mainText(source, data) || "--";
-  if (data[source] == null) return "";
-  if (source === "temperature") return fixed(shownTemperature(data), 1) + temperatureUnit(data);
-  return `${fixed(data[source], 0)}%`;
+// getUnitsText()
+export function unitsText(source, data) {
+  if (source === "co2") return "ppm";
+  if (source === "temperature") return data.fahrenheit ? "°F" : "°C";
+  return source === "humidity" ? "%" : "ug/m3";
 }
 
 export function measurementColor(source, data) {

@@ -23,7 +23,6 @@ export function buildIndex() {
       if (!readdirSync(new URL(`${id}/`, folder)).includes(`${size}.json`)) continue;
       const screen = parseScreen(readFileSync(new URL(path, folder), "utf8"));
       if (screen.id !== id || `${screen.width}x${screen.height}` !== size) throw new Error(`${path}: id or size do not match its path`);
-      if (screen.warnings.length) throw new Error(`${path}: ${screen.warnings.join("; ")}`);
       first ??= screen;
       for (const field of ["name", "author", "license", "description", "display"]) {
         if (screen[field] !== first[field]) throw new Error(`${path}: ${field} is different in another size`);

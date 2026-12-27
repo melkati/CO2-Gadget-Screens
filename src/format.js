@@ -1,135 +1,168 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Reads the JSON file of a screen. THE FORMAT IS NOT FINAL: it follows the draft of issue 335 of
-// CO2-Gadget, plus the additions listed in docs/format.md. This is the only module that knows the
-// names used in the files: everything else works with the object that parseScreen() returns, so a
-// change of format must only need changes here (and in the files of screens/).
+// Reads the JSON file of a screen, in format 1 (docs/format.md). It follows parseScreenFile() in
+// CO2_Gadget_ScreenFile.h, so it must accept and reject the same files as the device. This is the
+// only module that knows the names used in the files.
 //
 // Result of parseScreen():
-//   { id, name, author, license, description, display, width, height, background, items, warnings }
-// Each item has a kind, x, y and what that kind needs. Colors are RGB565, or null for automatic.
+//   { id, name, author, license, description, display, width, height, background, items }
+// Each item has type, x, y and what that type needs. Colors are RGB565, or null for automatic.
 
-import { COLORS, parseColor } from "./colors.js";
+import { COLORS, parseHexColor } from "./colors.js";
 import { SOURCES } from "./measurements.js";
 
-export const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 1;
+const MAX_FILE_SIZE = 4096; // Bytes
+const MAX_NESTING = 3;
+const MAX_ITEMS = 32;
+const MAX_TEXT = 32; // Bytes of each text or label
+const MAX_TEXTS = 256; // Bytes of all of them together, with one more for each one
 
-export class FormatError extends Error {}
-
-const MAX_POSITION = 1000;
+const SIZES = ["240x135", "320x170", "320x240"];
+const TYPES = ["icons", "battery", "batteryVoltage", "value", "units", "text", "line", "rect"];
+const FONTS = ["small", "big", "mini"];
 const ALIGNMENTS = ["left", "center", "right"];
+const COLOR_NAMES = ["black", "white", "lightgrey", "darkgrey", "red", "orange", "yellow", "green", "cyan", "skyblue", "blue", "magenta"];
+const WITH_ICON = ["temperature", "humidity"];
 
-export function parseScreen(json) {
-  if (typeof json === "string") {
+// field is the name of the wrong property and item its position from 1, as the device says them
+export class FormatError extends Error {
+  constructor(message, field, item) {
+    super(`${item ? `Item ${item}: ` : ""}${message}`);
+    this.field = field;
+    this.item = item;
+  }
+}
+
+// source: the text of the file, or the object already read from it
+export function parseScreen(source) {
+  let json = source;
+  if (typeof source === "string") {
+    if (byteLength(source) > MAX_FILE_SIZE) throw new FormatError(`The file has more than ${MAX_FILE_SIZE} bytes`, "file size");
     try {
-      json = JSON.parse(json);
+      json = JSON.parse(source);
     } catch (error) {
-      throw new FormatError(`Not a valid JSON file: ${error.message}`);
+      throw new FormatError(`Not a valid JSON file: ${error.message}`, "JSON");
     }
   }
-  if (!isObject(json)) throw new FormatError("The file must contain an object");
-  if (json.format !== FORMAT_VERSION) throw new FormatError(`Unknown format: ${json.format}`);
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(json.id)) throw new FormatError("id: only lowercase letters, digits and hyphens");
-  if (json.display !== "tft") throw new FormatError(`Unknown display: ${json.display}`);
-  if (!Array.isArray(json.size) || json.size.length !== 2 || !json.size.every((side) => Number.isInteger(side) && side > 0 && side <= MAX_POSITION)) {
-    throw new FormatError("size must be [width, height]");
-  }
-  if (!Array.isArray(json.items)) throw new FormatError("items must be a list");
+  if (!isObject(json)) throw new FormatError("The file must contain an object", "JSON");
+  if (nesting(json) > MAX_NESTING) throw new FormatError("Too many objects or lists inside others", "JSON");
 
-  const warnings = [];
-  const items = [];
-  json.items.forEach((item, index) => {
-    const where = `items[${index}]`;
-    if (!isObject(item)) throw new FormatError(`${where} must be an object`);
-    if (!Object.hasOwn(READERS, item.type)) {
-      warnings.push(`${where}: unknown type "${item.type}", not drawn`);
-      return;
-    }
-    items.push(READERS[item.type](new Fields(item, where)));
-  });
+  const top = new Fields(json);
+  top.check("format", json.format === FORMAT_VERSION, `must be ${FORMAT_VERSION}`);
+  const id = top.text("id", 16);
+  top.check("id", /^[a-z0-9-]+$/.test(id), "can only have lowercase letters, digits and hyphens");
+  const name = top.text("name", 32);
+  const author = top.text("author", 64, "");
+  const license = top.text("license", 64, "");
+  const display = top.choice("display", ["tft"]);
+  const { size, items } = json;
+  top.check("size", Array.isArray(size) && size.length === 2 && size.every(Number.isInteger) && SIZES.includes(size.join("x")), `must be one of: ${SIZES.join(", ")}`);
+  const [width, height] = size;
+  const background = top.color("background", COLORS.black);
+  top.check("background", background !== null, 'cannot be "auto"');
+  top.check("items", Array.isArray(items) && items.length >= 1 && items.length <= MAX_ITEMS, `must be a list of 1 to ${MAX_ITEMS} items`);
 
-  const top = new Fields(json, "screen");
+  const texts = { size: 0 };
   return {
-    id: json.id,
-    name: top.text("name"),
-    author: top.text("author"),
-    license: top.text("license"),
-    description: top.text("description", ""),
-    display: json.display,
-    width: json.size[0],
-    height: json.size[1],
-    background: top.color("background", COLORS.black),
-    items,
-    warnings,
+    id,
+    name,
+    author,
+    license,
+    description: typeof json.description === "string" ? json.description : "", // The device does not read it
+    display,
+    width,
+    height,
+    background,
+    items: items.map((item, index) => readItem(new Fields(isObject(item) ? item : {}, index + 1), width, height, texts)),
   };
 }
 
-const READERS = {
-  value(fields) {
-    const big = fields.choice("font", ["big", "small"], "small") === "big";
-    const common = { source: fields.choice("source", SOURCES), ...fields.position(), color: fields.color("color", null) };
-    // Big: x, y are the right end and the bottom of the digits. Small: y is the top
-    if (big) {
-      if (fields.choice("align", ALIGNMENTS, "right") !== "right") throw new FormatError(`${fields.where}: the big font only supports "align": "right"`);
-      return { kind: "bigValue", ...common };
-    }
-    return {
-      kind: "smallValue",
-      ...common,
-      align: fields.choice("align", ALIGNMENTS, "left"),
-      label: fields.text("label", null),
-      icon: fields.flag("icon", true),
-    };
-  },
-  units: (fields) => ({ kind: "units", source: fields.choice("source", SOURCES), ...fields.position(), color: fields.color("color", null) }),
-  text: (fields) => ({
-    kind: "text",
-    text: fields.text("text"),
-    ...fields.position(),
-    align: fields.choice("align", ALIGNMENTS, "left"),
-    color: fields.color("color", COLORS.white),
-  }),
-  icons: (fields) => ({ kind: "statusIcons", ...fields.position() }),
-  battery: (fields) => ({ kind: "batteryIcon", ...fields.position() }),
-  batteryVoltage: (fields) => ({ kind: "batteryVoltage", ...fields.position() }),
-  line: (fields) => ({ kind: "line", ...fields.position(), x2: fields.integer("x2"), y2: fields.integer("y2"), color: fields.color("color", COLORS.white) }),
-  rect: (fields) => ({
-    kind: "rect",
-    ...fields.position(),
-    width: fields.integer("width"),
-    height: fields.integer("height"),
-    radius: fields.integer("radius", 0),
-    fill: fields.flag("fill", false),
-    color: fields.color("color", COLORS.white),
-  }),
-};
+// In the same order as the device, to find the same mistake first
+function readItem(fields, width, height, texts) {
+  const type = fields.choice("type", TYPES);
+  const x = fields.integer("x", 0, width);
+  const y = fields.integer("y", 0, height - 1);
+  const isMeasurement = type === "value" || type === "units";
+  const source = fields.choice("source", SOURCES, isMeasurement ? undefined : null);
+  const font = fields.choice("font", FONTS, "small");
+  const align = fields.choice("align", ALIGNMENTS, "left");
+  const color = fields.color("color", isMeasurement ? null : COLORS.white);
+  fields.check("color", color !== null || source !== null, 'can only be "auto" with a source');
+  const item = { type, x, y, source, font, align, color };
+
+  if (type === "text") item.text = readText(fields, "text", undefined, texts);
+  if (type === "value") {
+    item.label = readText(fields, "label", null, texts);
+    item.units = fields.flag("units");
+    item.icon = fields.flag("icon");
+    fields.check("icon", !item.icon || WITH_ICON.includes(source), `is only for ${WITH_ICON.join(" and ")}`);
+  }
+  if (type === "line") {
+    item.x2 = fields.integer("x2", 0, width - 1);
+    item.y2 = fields.integer("y2", 0, height - 1);
+  }
+  if (type === "rect") {
+    item.width = fields.integer("width", 1, width - x);
+    item.height = fields.integer("height", 1, height - y);
+    item.fill = fields.flag("fill");
+    item.radius = fields.integer("radius", 0, Math.floor(Math.min(item.width, item.height) / 2), 0);
+  }
+  fields.check("font", hasCharacters(item), `"${font}" does not have the characters of this item`);
+  item.label ??= "";
+  return item;
+}
+
+// The big font only has digits, point and hyphen, and the mini font only "m" and "p"
+function hasCharacters({ type, font, source, text, label, units, icon }) {
+  if (font === "small") return true;
+  if (type === "text") return (font === "big" ? /^[0-9.-]+$/ : /^[mp]+$/).test(text);
+  if (font === "big") return type === "value" && label === null && !units && !icon;
+  return type === "units" && source === "co2";
+}
+
+function readText(fields, name, fallback, texts) {
+  const text = fields.text(name, MAX_TEXT, fallback);
+  if (text === null) return null;
+  texts.size += byteLength(text) + 1;
+  fields.check(name, texts.size <= MAX_TEXTS, `does not fit: all the texts together can have ${MAX_TEXTS} bytes, with one more for each one`);
+  fields.check(name, /^[ -~°]*$/.test(text), "can only have the characters of ASCII and °");
+  return text;
+}
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+const byteLength = (text) => new TextEncoder().encode(text).length;
+const nesting = (value) => (typeof value === "object" && value !== null ? 1 + Object.values(value).reduce((most, inner) => Math.max(most, nesting(inner)), 0) : 0);
 
-// Fields of an object, checked. Without a fallback, the field is required
+// Properties of an object, checked. Without a fallback, the property is compulsory
 class Fields {
-  constructor(object, where) {
+  constructor(object, item) {
     this.object = object;
-    this.where = where;
+    this.item = item;
+  }
+
+  check(name, isValid, problem) {
+    if (!isValid) throw new FormatError(`${name} ${problem}`, name, this.item);
   }
 
   #read(name, fallback, isValid, expected) {
-    const value = Object.hasOwn(this.object, name) ? this.object[name] : undefined;
-    if (value === undefined && fallback !== undefined) return fallback;
-    if (!isValid(value)) throw new FormatError(`${this.where}: ${name} must be ${expected}`);
+    const value = Object.hasOwn(this.object, name) ? this.object[name] : null;
+    if (value === null && fallback !== undefined) return fallback;
+    this.check(name, isValid(value), `must be ${expected}`);
     return value;
   }
 
-  text(name, fallback) {
-    return this.#read(name, fallback, (value) => typeof value === "string" && value.length <= 200, "a text");
+  text(name, maxLength, fallback) {
+    const isValid = (value) => typeof value === "string" && byteLength(value) <= maxLength && (value !== "" || fallback !== undefined);
+    return this.#read(name, fallback, isValid, `a text of up to ${maxLength} bytes`);
   }
 
-  flag(name, fallback) {
-    return this.#read(name, fallback, (value) => typeof value === "boolean", "true or false");
+  flag(name) {
+    return this.#read(name, false, (value) => typeof value === "boolean", "true or false");
   }
 
-  integer(name, fallback) {
-    return this.#read(name, fallback, (value) => Number.isInteger(value) && Math.abs(value) <= MAX_POSITION, "a whole number");
+  integer(name, low, high, fallback) {
+    return this.#read(name, fallback, (value) => Number.isInteger(value) && value >= low && value <= high, `a whole number from ${low} to ${high}`);
   }
 
   choice(name, choices, fallback) {
@@ -137,16 +170,9 @@ class Fields {
   }
 
   color(name, fallback) {
-    const value = this.#read(name, null, (text) => text === "auto" || parseColor(text) !== undefined, "a color");
-    if (value === null) return fallback;
-    if (value === "auto") {
-      if (fallback !== null) throw new FormatError(`${this.where}: ${name} cannot be "auto"`);
-      return null;
-    }
-    return parseColor(value);
-  }
-
-  position() {
-    return { x: this.integer("x"), y: this.integer("y") };
+    const isValid = (value) => value === "auto" || COLOR_NAMES.includes(value) || parseHexColor(value) !== undefined;
+    const value = this.#read(name, fallback, isValid, `"auto", "#RRGGBB" or one of: ${COLOR_NAMES.join(", ")}`);
+    if (typeof value !== "string") return value;
+    return value === "auto" ? null : (COLORS[value] ?? parseHexColor(value));
   }
 }

@@ -29,11 +29,32 @@ const CAPTURES = {
   "summary-240x135": ttgo,
 };
 
+// The captures are older than the "PM" and "2.5" next to the big value: then there was only "PM", in
+// the place of "2.5"
+const isLabel = (item) => item.type === "text" && item.source === "pm25";
+function withOldLabel(screen) {
+  const [top, bottom] = screen.items.filter(isLabel);
+  assert.deepEqual([top.text, bottom.text], ["PM", "2.5"]);
+  return { ...screen, items: screen.items.filter((item) => item !== top).map((item) => (item === bottom ? { ...top, y: bottom.y } : item)) };
+}
+
 for (const [name, data] of Object.entries(CAPTURES)) {
   test(name, () => {
     const [id, size] = name.split("-");
     const capture = decodePNG(file(`tests/captures/${name}.png`));
-    const surface = renderScreen(parseScreen(file(`screens/${id}/${size}.json`).toString()), { ...SAMPLE_DATA, ...data });
+    const shown = { ...SAMPLE_DATA, ...data };
+    let screen = parseScreen(file(`screens/${id}/${size}.json`).toString());
+    if (id === "particles") {
+      // The new label only changes its place
+      const now = renderScreen(screen, shown);
+      const { x, y } = screen.items.find(isLabel);
+      screen = withOldLabel(screen);
+      const before = renderScreen(screen, shown);
+      const changed = before.pixels.reduce((list, color, i) => (color === now.pixels[i] ? list : [...list, [i % now.width, Math.floor(i / now.width)]]), []);
+      if (data.pm25 !== undefined) assert.ok(changed.length > 0);
+      for (const [column, row] of changed) assert.ok(column >= x && row >= y && row < y + 42, `${column}, ${row}`);
+    }
+    const surface = renderScreen(screen, shown);
     assert.deepEqual([capture.width, capture.height], [surface.width, surface.height]);
 
     const captured = Array.from(surface.pixels, (_, i) => {

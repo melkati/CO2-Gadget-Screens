@@ -93,6 +93,35 @@ export class Surface {
     } while (end < r--);
   }
 
+  // TFT_eSPI::fillRoundRect(). Its corners are not the ones of drawRoundRect()
+  fillRoundRect(x, y, width, height, radius, color) {
+    this.fillRect(x, y + radius, width, height - 2 * radius, color);
+    const top = y + radius;
+    const bottom = y + height - radius - 1;
+    // A row at each end, side pixels wider than the straight part on both sides
+    const rows = (distance, side) => {
+      const left = x + radius - side;
+      this.fillRect(left, top - distance, width - 2 * (radius - side), 1, color);
+      this.fillRect(left, bottom + distance, width - 2 * (radius - side), 1, color);
+    };
+    let r = radius;
+    let f = 1 - r;
+    let ddfX = 1;
+    let ddfY = -2 * r;
+    for (let i = 0; i < r; ) {
+      if (f >= 0) {
+        rows(r, i);
+        r--;
+        ddfY += 2;
+        f += ddfY;
+      }
+      i++;
+      ddfX += 2;
+      f += ddfX;
+      rows(i, r);
+    }
+  }
+
   // Icon of 16 rows of 16 bits, where 0 is drawn
   drawBitmap(x, y, rows, color, background) {
     rows.forEach((bits, row) => {

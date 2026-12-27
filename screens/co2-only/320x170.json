@@ -9,7 +9,7 @@
   "size": [320, 170],
   "background": "black",
   "items": [
-    { "type": "value", "source": "co2", "x": 287, "y": 150, "font": "big", "align": "right", "color": "auto" },
-    { "type": "units", "source": "co2", "x": 287, "y": 133, "color": "auto" }
+    { "type": "value", "source": "co2", "x": 287, "y": 49, "font": "big", "align": "right" },
+    { "type": "units", "source": "co2", "x": 287, "y": 133, "font": "mini" }
   ]
 }

@@ -29,10 +29,9 @@ export const COLORS = {
   violet: 0x915c,
 };
 
-// Name or "#rrggbb" to RGB565, or undefined if it is not a color
-export function parseColor(text) {
+// "#RRGGBB" to RGB565, or undefined if it is something else
+export function parseHexColor(text) {
   if (typeof text !== "string") return undefined;
-  if (Object.hasOwn(COLORS, text)) return COLORS[text];
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(text);
   if (!match) return undefined;
   const [red, green, blue] = match.slice(1).map((part) => parseInt(part, 16));
