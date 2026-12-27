@@ -1,0 +1,55 @@
+# CO2 Gadget screens
+
+Gallery of screens for the display of the [CO2 Gadget](https://github.com/melkati/CO2-Gadget), with a preview of each one drawn in the browser. It is part of [issue 335](https://github.com/melkati/CO2-Gadget/issues/335).
+
+**Draft.** The name of this repository, the file format and the example screens are provisional, and the files cannot be installed on a device yet.
+
+## Use
+
+The page is static, without a build step or dependencies. It needs a web server, because browsers do not load JavaScript modules from `file://`:
+
+```bash
+npx http-server -c-1
+```
+
+`?size=240x135`, `?size=320x170` and `?size=320x240` open it with the screens of that display.
+
+## Contents
+
+| Path | What it is |
+|---|---|
+| `index.html`, `style.css`, `src/gallery.js`, `src/theme.js` | The page |
+| `src/format.js` | Reads the JSON files. The only module that depends on the format |
+| `src/render.js` | Draws a screen. `renderScreen()` returns the pixels and `paintScreen()` draws them on a canvas |
+| `src/smooth-font.js`, `src/surface.js`, `src/colors.js` | The functions of TFT_eSPI that the firmware uses |
+| `src/measurements.js`, `src/displays.js` | Texts, colors and thresholds of the measurements, sample data, and the supported displays |
+| `src/generated/` | Fonts and icons of the firmware. Do not edit |
+| `screens/<id>/<size>.json` | The screens. `screens/index.json` lists them |
+| `docs/` | [Format](docs/format.md) and [differences with the device](docs/differences.md) |
+
+To draw a screen from other code:
+
+```js
+import { parseScreen } from "./src/format.js";
+import { paintScreen } from "./src/render.js";
+import { SAMPLE_DATA } from "./src/measurements.js";
+
+paintScreen(canvas, parseScreen(json), { data: { ...SAMPLE_DATA, co2: 1200 }, scale: 3 });
+```
+
+## Maintenance
+
+It needs Node.js 22.2 or later.
+
+```bash
+node --test                    # compares the built-in screens with captures of real devices
+node tools/build-index.mjs     # after adding or changing files in screens/
+node tools/convert-assets.mjs --firmware ../CO2-Gadget --ref origin/development   # after a change of fonts or icons in the firmware
+```
+
+## Licenses
+
+- Code and icons: [GPL-3.0-or-later](LICENSE), as the firmware. The icons come from its `icons.h`.
+- Fonts (`src/generated/fonts.js`): glyphs of Noto Sans Bold, Copyright 2022 The Noto Project Authors, under the [SIL Open Font License 1.1](licenses/OFL-1.1.txt).
+- `src/smooth-font.js` and `src/surface.js` follow the algorithms of [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) by Bodmer, whose original parts are under the MIT, BSD and FreeBSD licenses.
+- Each screen says its own license in its file.
