@@ -33,4 +33,4 @@ Each file says its version in `format`, and `index.json` repeats it, so that a d
 
 1. Compare the schema, the examples and `parseScreenFile()` with the merged ones, and update the commit above.
 2. Check that the page of the device does what [the Install button](install.md) needs.
-3. Take the notice out of `index.html`.
+3. When that firmware is published, take the notice out of `index.html`, and `canInstall` out of `src/gallery.js`.

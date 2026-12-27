@@ -158,6 +158,8 @@ dd { margin: 0; overflow-wrap: anywhere; }
   cursor: pointer;
 }
 .install, .primary { background: #0071E3; color: #FFFFFF; } /* White text needs this one in dark mode too */
+.install[hidden] + .download { border-color: transparent; background: #0071E3; color: #FFFFFF; }
+.install[hidden] + .download:hover { background: #0062C4; }
 .install:hover, .primary:hover { background: #0062C4; }
 .download, .secondary { border-color: var(--border-strong); background: none; color: var(--text-1); }
 .download:hover, .secondary:hover { background: var(--surface-2); }

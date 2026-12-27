@@ -10,12 +10,12 @@ A page with HTTPS can open a page of the local network, but in most browsers it 
 
 The address of the device is written by the user, and stays in the storage of the browser. The gallery never takes it from its own URL, because a link could then lead to another site.
 
-**The page of the device does not do this yet.** This is what it needs.
+**The page of the device does not do this yet**, so the button is hidden. Add `?install` to the address of the gallery to show it. This is what the page of the device needs.
 
 ## What the page of the device has to do
 
 1. Read `#install=<id>` when it opens, and also in the `hashchange` event. Ignore an `id` that does not match `^[a-z0-9-]{1,16}$`. Then take it out of the address with `history.replaceState()`, so that reloading the page does not ask again.
-2. Read `screens/index.json` of the gallery. Its address is fixed in the firmware, and never comes from the link: if not, any site could offer its own files.
+2. Read `screens/index.json` of the gallery. Its address, `https://co2gadget-screens.emariete.com/`, is fixed in the firmware, and never comes from the link: if not, any site could offer its own files.
 3. Find the screen with that `id`. `files` has the path of the file for each size, inside `screens/`. The size is the one of `/api/screens`. If it is not there, say that the screen is not available for that display.
 4. Compare its `format` with the ones that the firmware reads. If it is newer, say that the firmware must be updated first, without getting the file.
 5. Read the file, and continue as with a file chosen by the user: show its name and author, let the user choose the screen that it replaces, and **wait for the user to press Install**. Any page can open this link, so it must never install anything by itself.

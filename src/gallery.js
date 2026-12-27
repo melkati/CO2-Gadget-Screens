@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The page of the gallery. ?size=320x170 opens it with the screens of that display.
+// The page of the gallery. ?size=320x170 opens it with the screens of that display, and ?install
+// shows the Install buttons, until there is a published firmware that can use them.
 
 import { deviceHost, installURL, saveHost, savedHost } from "./device.js";
 import { DISPLAYS } from "./displays.js";
@@ -8,6 +9,7 @@ import { parseScreen } from "./format.js";
 import { paintScreen } from "./render.js";
 
 const PREVIEW_SCALE = 3; // Whole number, so that every pixel of the display has the same size
+const canInstall = new URLSearchParams(location.search).has("install");
 const grid = document.getElementById("grid");
 const count = document.getElementById("count");
 const files = new Map();
@@ -59,7 +61,7 @@ const deviceError = document.getElementById("deviceError");
 let installing = null; // id of the screen to install after the address, or null to only change it
 
 function showDevice() {
-  document.getElementById("device").hidden = !savedHost();
+  document.getElementById("device").hidden = !canInstall || !savedHost();
   document.getElementById("deviceName").textContent = savedHost() ?? "";
 }
 
@@ -114,6 +116,7 @@ function createCard(screen) {
     return button;
   });
   find(".sizes").append(...buttons);
+  find(".install").hidden = !canInstall;
   find(".install").setAttribute("aria-label", `Install ${screen.name}`);
   find(".install").addEventListener("click", () => install(screen.id));
 
