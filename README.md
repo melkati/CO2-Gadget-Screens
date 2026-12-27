@@ -6,10 +6,10 @@ Gallery of screens for the display of the [CO2 Gadget](https://github.com/melkat
 
 ## Use
 
-The page is static, without a build step or dependencies. It needs a web server, because browsers do not load JavaScript modules from `file://`:
+The page is static, without a build step or dependencies. It needs a web server, because browsers do not load JavaScript modules from `file://`. This one opens it at <http://localhost:8765/>:
 
 ```bash
-npx http-server -c-1
+node tools/serve.mjs
 ```
 
 `?size=240x135`, `?size=320x170` and `?size=320x240` open it with the screens of that display.
