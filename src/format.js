@@ -5,7 +5,7 @@
 // only module that knows the names used in the files.
 //
 // Result of parseScreen():
-//   { id, name, author, license, description, display, width, height, background, items }
+//   { format, id, name, author, license, description, display, width, height, background, items }
 // Each item has type, x, y and what that type needs. Colors are RGB565, or null for automatic.
 
 import { COLORS, parseHexColor } from "./colors.js";
@@ -65,6 +65,7 @@ export function parseScreen(source) {
 
   const texts = { size: 0 };
   return {
+    format: json.format,
     id,
     name,
     author,

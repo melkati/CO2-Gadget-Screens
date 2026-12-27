@@ -30,10 +30,25 @@
     <fieldset class="filter" id="filter">
       <legend>Display</legend>
     </fieldset>
+    <p class="device" id="device" hidden>Install opens your device at <strong id="deviceName"></strong> <button type="button" class="link" id="changeDevice">Change</button></p>
     <p class="count" id="count" role="status"></p>
     <ul class="grid" id="grid"></ul>
     <noscript><p class="notice">This page needs JavaScript to draw the previews.</p></noscript>
   </main>
+
+  <dialog id="deviceDialog" aria-labelledby="deviceTitle">
+    <form id="deviceForm" novalidate>
+      <h2 id="deviceTitle">Where is your CO₂ Gadget?</h2>
+      <p id="deviceHelp">Write the address that you use to open its web page. Your phone or computer must be in the same WiFi network. The address is only saved in this browser.</p>
+      <label for="deviceInput">Address</label>
+      <input id="deviceInput" type="text" inputmode="url" placeholder="192.168.1.50" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="deviceHelp deviceError">
+      <p class="error" id="deviceError" role="alert" hidden>Write an IP address, such as 192.168.1.50, or a name, such as co2gadget.local.</p>
+      <div class="dialog-buttons">
+        <button type="button" class="secondary" id="deviceCancel">Cancel</button>
+        <button type="submit" class="primary" id="deviceSubmit"></button>
+      </div>
+    </form>
+  </dialog>
 
   <template id="cardTemplate">
     <li class="card">
@@ -50,7 +65,10 @@
           <div><dt>License</dt><dd class="license"></dd></div>
         </dl>
         <p class="error" hidden></p>
-        <a class="download"></a>
+        <div class="actions">
+          <button type="button" class="install">Install</button>
+          <a class="download"></a>
+        </div>
       </div>
     </li>
   </template>

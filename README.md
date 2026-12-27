@@ -19,6 +19,7 @@ node tools/serve.mjs
 | Path | What it is |
 |---|---|
 | `index.html`, `style.css`, `src/gallery.js`, `src/theme.js` | The page |
+| `src/device.js` | Address of the user's device, for the [Install button](docs/install.md) |
 | `src/format.js` | Reads the JSON files. The only module that depends on the format |
 | `src/render.js` | Draws a screen. `renderScreen()` returns the pixels and `paintScreen()` draws them on a canvas |
 | `src/smooth-font.js`, `src/surface.js`, `src/colors.js` | The functions of TFT_eSPI that the firmware uses |
@@ -28,7 +29,7 @@ node tools/serve.mjs
 | `screens/<id>/<size>.json` | The screens. `screens/index.json` lists them |
 | `tools/check-screens.mjs` | Checks the files of `screens/`. `.github/workflows/check-screens.yml` runs it in each pull request |
 | `tools/preview.mjs` | Saves images of the screens with normal and extreme readings |
-| `docs/` | [Format](docs/format.md) and [differences with the device](docs/differences.md) |
+| `docs/` | [Format](docs/format.md), [Install button](docs/install.md) and [differences with the device](docs/differences.md) |
 
 To draw a screen from other code:
 

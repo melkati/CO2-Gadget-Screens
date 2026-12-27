@@ -3,6 +3,7 @@
   "screens": [
     {
       "id": "main",
+      "format": 1,
       "name": "Main",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -17,6 +18,7 @@
     },
     {
       "id": "climate",
+      "format": 1,
       "name": "Climate",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -31,6 +33,7 @@
     },
     {
       "id": "particles",
+      "format": 1,
       "name": "Particles",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -45,6 +48,7 @@
     },
     {
       "id": "summary",
+      "format": 1,
       "name": "Summary",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -59,6 +63,7 @@
     },
     {
       "id": "classroom",
+      "format": 1,
       "name": "Classroom",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -73,6 +78,7 @@
     },
     {
       "id": "co2-tile",
+      "format": 1,
       "name": "CO2 on a coloured tile",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -85,6 +91,7 @@
     },
     {
       "id": "co2-wall",
+      "format": 1,
       "name": "CO2 wall",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -99,6 +106,7 @@
     },
     {
       "id": "comfort",
+      "format": 1,
       "name": "Comfort",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -113,6 +121,7 @@
     },
     {
       "id": "dashboard",
+      "format": 1,
       "name": "Dashboard",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -127,6 +136,7 @@
     },
     {
       "id": "daylight",
+      "format": 1,
       "name": "Daylight",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -141,6 +151,7 @@
     },
     {
       "id": "dust",
+      "format": 1,
       "name": "Particles in detail",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -155,6 +166,7 @@
     },
     {
       "id": "humidity",
+      "format": 1,
       "name": "Humidity",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
@@ -169,6 +181,7 @@
     },
     {
       "id": "room",
+      "format": 1,
       "name": "Living room",
       "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",

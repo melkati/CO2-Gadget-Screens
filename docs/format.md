@@ -21,7 +21,16 @@ The schema does not find these mistakes. `src/format.js` does:
 
 `src/format.js` is less strict than the device in one thing: it accepts whole numbers written with decimals (`10.0`), and the device should not.
 
+## Later versions of the format
+
+Each file says its version in `format`, and `index.json` repeats it, so that a device knows if it can use a screen before getting it. To keep the screens working:
+
+- A new firmware must continue to read the old formats, and draw them in the same way.
+- An old firmware rejects a `format` that it does not know. It ignores the properties that it does not know, and rejects unknown types, sources, fonts and colors. So whatever an old firmware cannot ignore without spoiling the screen needs a new version.
+- A screen uses the lowest format that can draw it, so that it works in more devices. A screen that is already in the gallery does not change to a newer one: it is shared as another screen, with its own `id`.
+
 ## When the firmware is merged
 
 1. Compare the schema, the examples and `parseScreenFile()` with the merged ones, and update the commit above.
-2. Take the notice out of `index.html`.
+2. Check that the page of the device does what [the Install button](install.md) needs.
+3. Take the notice out of `index.html`.

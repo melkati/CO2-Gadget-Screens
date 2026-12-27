@@ -2,6 +2,7 @@
 //
 // The page of the gallery. ?size=320x170 opens it with the screens of that display.
 
+import { deviceHost, installURL, saveHost, savedHost } from "./device.js";
 import { DISPLAYS } from "./displays.js";
 import { parseScreen } from "./format.js";
 import { paintScreen } from "./render.js";
@@ -52,6 +53,45 @@ function createFilter() {
   document.getElementById("filter").append(bar);
 }
 
+const dialog = document.getElementById("deviceDialog");
+const deviceInput = document.getElementById("deviceInput");
+const deviceError = document.getElementById("deviceError");
+let installing = null; // id of the screen to install after the address, or null to only change it
+
+function showDevice() {
+  document.getElementById("device").hidden = !savedHost();
+  document.getElementById("deviceName").textContent = savedHost() ?? "";
+}
+
+const openDevice = (id) => window.open(installURL(savedHost(), id), "_blank", "noopener");
+
+function askDevice(id) {
+  installing = id;
+  deviceInput.value = savedHost() ?? "";
+  deviceError.hidden = true;
+  document.getElementById("deviceSubmit").textContent = id ? "Open my device" : "Save";
+  dialog.showModal();
+  deviceInput.select();
+}
+
+function install(id) {
+  if (savedHost()) openDevice(id);
+  else askDevice(id);
+}
+
+document.getElementById("changeDevice").addEventListener("click", () => askDevice(null));
+document.getElementById("deviceCancel").addEventListener("click", () => dialog.close());
+document.getElementById("deviceForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const host = deviceHost(deviceInput.value);
+  deviceError.hidden = Boolean(host);
+  if (!host) return deviceInput.focus();
+  saveHost(host);
+  showDevice();
+  dialog.close();
+  if (installing) openDevice(installing);
+});
+
 function createCard(screen) {
   const card = document.getElementById("cardTemplate").content.firstElementChild.cloneNode(true);
   const find = (selector) => card.querySelector(selector);
@@ -74,6 +114,8 @@ function createCard(screen) {
     return button;
   });
   find(".sizes").append(...buttons);
+  find(".install").setAttribute("aria-label", `Install ${screen.name}`);
+  find(".install").addEventListener("click", () => install(screen.id));
 
   async function show(size) {
     shown = size;
@@ -110,6 +152,7 @@ function showScreens() {
 }
 
 createFilter();
+showDevice();
 try {
   screens = (await (await readFile("index.json")).json()).screens;
   showScreens();
