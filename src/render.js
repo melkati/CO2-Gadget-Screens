@@ -52,21 +52,38 @@ function itemBackground({ items, background }, index, data) {
   return below ? itemColor(below, data) : background;
 }
 
+// getItemText()
+function itemText(item, data) {
+  if (item.type === "text") return item.text;
+  if (item.type === "units") return unitsText(item.source, data);
+  return item.label + (measurementText(item.source, data) || "--") + (item.units ? unitsText(item.source, data) : "");
+}
+
+// Place that an item takes with some data: { left, top, right, bottom }, or null if it is not drawn.
+// It can be partly outside the display
+export function itemBox(screen, item, data) {
+  const { type, x, y } = item;
+  const box = (left, width, height) => ({ left, top: y, right: left + width, bottom: y + height });
+  if (isHidden(item, data)) return null;
+  if (type === "icons") return data.status ? box(x, 120, 22) : null;
+  if (type === "battery") return data.battery ? box(x, 34, 20) : null;
+  if (type === "line") return { left: Math.min(x, item.x2), top: Math.min(y, item.y2), right: Math.max(x, item.x2) + 1, bottom: Math.max(y, item.y2) + 1 };
+  if (type === "rect") return box(x, item.width, item.height);
+  const display = DISPLAYS[`${screen.width}x${screen.height}`];
+  const font = loadFont(display.fonts[type === "batteryVoltage" ? "small" : item.font]);
+  if (type === "batteryVoltage") return data.battery?.showVoltage ? box(x, font.textWidth(voltageText(data.battery)), font.height) : null;
+  const text = itemText(item, data);
+  const isBig = item.font === "big";
+  const width = isBig ? bigTextWidth(font, text) : textWidth(font, text) + (item.icon ? MEASUREMENT_ICON_WIDTH : 0);
+  return box(x - beforeX(item, width), width, font.height - (isBig ? display.bigFontBelowBaseline : 0));
+}
+
+const drawItemText = (context, item) => (item.font === "big" ? drawBigText : drawText)(context, item, itemText(item, context.data));
+
 const DRAW = {
-  value(context, item) {
-    const text = measurementText(item.source, context.data) || "--";
-    if (item.font === "big") drawBigText(context, item, text);
-    else drawText(context, item, item.label + text + (item.units ? unitsText(item.source, context.data) : ""), MEASUREMENT_ICONS[item.icon && item.source]);
-  },
-
-  units(context, item) {
-    drawText(context, item, unitsText(item.source, context.data));
-  },
-
-  text(context, item) {
-    if (item.font === "big") drawBigText(context, item, item.text);
-    else drawText(context, item, item.text);
-  },
+  value: drawItemText,
+  units: drawItemText,
+  text: drawItemText,
 
   // showBatteryIcon()
   battery({ surface, data: { battery }, background }, item) {
@@ -90,7 +107,7 @@ const DRAW = {
   // showBatteryVoltage(). Hidden by default in the preferences of the device
   batteryVoltage({ surface, data: { battery }, background, font }, item) {
     if (!battery?.showVoltage || battery.voltage < 1) return;
-    drawText(surface, font("small"), ` ${battery.voltage.toFixed(1)}V `, item.x, item.y, batteryVoltageColor(battery), background);
+    drawText(surface, font("small"), voltageText(battery), item.x, item.y, batteryVoltageColor(battery), background);
   },
 
   // drawStatusIconStrip(). Each icon has its own place, and it is empty when that function is off
@@ -135,12 +152,23 @@ function wifiIcon(rssi) {
 // Part of width that is on the left of x
 const beforeX = ({ align }, width) => (align === "right" ? width : align === "center" ? Math.floor(width / 2) : 0);
 
+const voltageText = ({ voltage }) => ` ${voltage.toFixed(1)}V `;
+const textWidth = (font, text) => font.leftMargin(text) + font.textWidth(text);
+
+// The big font does not have the hyphen, which is drawn with half the width of a digit
+function bigCharacterWidth(font, character) {
+  if (character === ".") return font.textWidth(".");
+  return character === "-" ? Math.floor(font.textWidth("0") / 2) : font.textWidth("0");
+}
+const bigTextWidth = (font, text) => [...text].reduce((sum, character) => sum + bigCharacterWidth(font, character), 0);
+
 // drawCanvasText() and drawMeasurementIcon()
-function drawText({ surface, font, background, color }, item, text, icon) {
+function drawText({ surface, font, background, color }, item, text) {
+  const icon = item.icon && MEASUREMENT_ICONS[item.source];
   const letters = font(item.font);
   const margin = letters.leftMargin(text);
   const iconWidth = icon ? MEASUREMENT_ICON_WIDTH : 0;
-  const x = item.x - beforeX(item, iconWidth + margin + letters.textWidth(text)) + iconWidth;
+  const x = item.x - beforeX(item, iconWidth + textWidth(letters, text)) + iconWidth;
   surface.fillRect(x, item.y, margin, letters.height, background);
   surface.push(letters.render(text, color, background), x + margin, item.y);
   if (!icon) return;
@@ -149,15 +177,13 @@ function drawText({ surface, font, background, color }, item, text, icon) {
   surface.push(sprite, x - iconWidth, item.y);
 }
 
-// drawBigText(). The font does not have the hyphen
+// drawBigText()
 function drawBigText({ surface, display, font, background, color }, item, text) {
   const big = font("big");
   const height = big.height - display.bigFontBelowBaseline;
-  const digitWidth = big.textWidth("0");
-  const widthOf = (character) => (character === "." ? big.textWidth(".") : character === "-" ? Math.floor(digitWidth / 2) : digitWidth);
-  let x = item.x - beforeX(item, [...text].reduce((sum, character) => sum + widthOf(character), 0));
+  let x = item.x - beforeX(item, bigTextWidth(big, text));
   for (const character of text) {
-    const width = widthOf(character);
+    const width = bigCharacterWidth(big, character);
     const sprite = new Surface(width, height, background);
     if (character === "-") {
       sprite.fillRect(Math.floor(width / 8), Math.floor((height * 2) / 3), Math.floor((width * 3) / 4), Math.floor(height / 12), color);

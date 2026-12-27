@@ -26,6 +26,8 @@ node tools/serve.mjs
 | `docs/screen-v1.schema.json`, `tools/schema.mjs` | Schema of the firmware, and a small validator for the tests |
 | `src/generated/` | Fonts and icons of the firmware. Do not edit |
 | `screens/<id>/<size>.json` | The screens. `screens/index.json` lists them |
+| `tools/check-screens.mjs` | Checks the files of `screens/`. `.github/workflows/check-screens.yml` runs it in each pull request |
+| `tools/preview.mjs` | Saves images of the screens with normal and extreme readings |
 | `docs/` | [Format](docs/format.md) and [differences with the device](docs/differences.md) |
 
 To draw a screen from other code:
@@ -38,12 +40,17 @@ import { SAMPLE_DATA } from "./src/measurements.js";
 paintScreen(canvas, parseScreen(json), { data: { ...SAMPLE_DATA, co2: 1200 }, scale: 3 });
 ```
 
+## Share a screen
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Maintenance
 
 It needs Node.js 22.2 or later.
 
 ```bash
 node --test                    # checks every screen, and compares the built-in ones with captures of real devices
+node tools/check-screens.mjs   # only the files of screens/, with warnings about their layout
 node tools/build-index.mjs     # after adding or changing files in screens/
 node tools/convert-assets.mjs --firmware ../CO2-Gadget --ref origin/development   # after a change of fonts or icons in the firmware
 ```
