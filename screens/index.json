@@ -9,7 +9,6 @@
       "description": "CO2 with temperature, PM2.5 and humidity, as the main screen without changes in the preferences",
       "display": "tft",
       "builtIn": true,
-      "provisional": true,
       "files": {
         "240x135": "main/240x135.json",
         "320x170": "main/320x170.json",
@@ -24,7 +23,6 @@
       "description": "Temperature, with CO2 and humidity",
       "display": "tft",
       "builtIn": true,
-      "provisional": true,
       "files": {
         "240x135": "climate/240x135.json",
         "320x170": "climate/320x170.json",
@@ -39,7 +37,6 @@
       "description": "PM2.5, with temperature, CO2 and humidity. Needs a particle sensor",
       "display": "tft",
       "builtIn": true,
-      "provisional": true,
       "files": {
         "240x135": "particles/240x135.json",
         "320x170": "particles/320x170.json",
@@ -54,7 +51,6 @@
       "description": "All the measurements, in two columns",
       "display": "tft",
       "builtIn": true,
-      "provisional": true,
       "files": {
         "240x135": "summary/240x135.json",
         "320x170": "summary/320x170.json",
@@ -64,12 +60,11 @@
     {
       "id": "classroom",
       "name": "Classroom",
-      "author": "CO2 Gadget (example)",
+      "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
       "description": "CO2 in a frame with the color of its level, and what each color means. For classrooms and meeting rooms.",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "classroom/240x135.json",
         "320x170": "classroom/320x170.json",
@@ -84,7 +79,6 @@
       "description": "The colour of the tile is the one of the CO2 level",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "co2-tile/240x135.json"
       }
@@ -92,12 +86,11 @@
     {
       "id": "co2-wall",
       "name": "CO2 wall",
-      "author": "CO2 Gadget (example)",
+      "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
       "description": "The whole display has the color of the CO2 level, to see it from the other side of the room.",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "co2-wall/240x135.json",
         "320x170": "co2-wall/320x170.json",
@@ -107,12 +100,11 @@
     {
       "id": "comfort",
       "name": "Comfort",
-      "author": "CO2 Gadget (example)",
+      "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
       "description": "Temperature and humidity on dark blue, with the CO2.",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "comfort/240x135.json",
         "320x170": "comfort/320x170.json",
@@ -122,12 +114,11 @@
     {
       "id": "dashboard",
       "name": "Dashboard",
-      "author": "CO2 Gadget (example)",
+      "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
       "description": "Each measurement in its card, with a strip of the color of its level.",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "dashboard/240x135.json",
         "320x170": "dashboard/320x170.json",
@@ -137,12 +128,11 @@
     {
       "id": "daylight",
       "name": "Daylight",
-      "author": "CO2 Gadget (example)",
+      "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
       "description": "Black on white, for bright rooms, with a band of the color of the CO2 level.",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "daylight/240x135.json",
         "320x170": "daylight/320x170.json",
@@ -152,12 +142,11 @@
     {
       "id": "dust",
       "name": "Particles in detail",
-      "author": "CO2 Gadget (example)",
+      "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
       "description": "PM2.5 as the main value, with PM1, PM4 and PM10. Needs a particle sensor.",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "dust/240x135.json",
         "320x170": "dust/320x170.json",
@@ -167,12 +156,11 @@
     {
       "id": "humidity",
       "name": "Humidity",
-      "author": "CO2 Gadget (example)",
+      "author": "CO2 Gadget",
       "license": "GPL-3.0-or-later",
       "description": "Humidity as the main value, for bathrooms, cellars, laundries and greenhouses.",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "humidity/240x135.json",
         "320x170": "humidity/320x170.json",
@@ -187,7 +175,6 @@
       "description": "Temperature of a room, with its name",
       "display": "tft",
       "builtIn": false,
-      "provisional": true,
       "files": {
         "240x135": "room/240x135.json"
       }

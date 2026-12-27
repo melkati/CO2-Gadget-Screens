@@ -14,7 +14,7 @@ const encode = (json) => Buffer.from(typeof json === "string" ? json : JSON.stri
 const check = (files) => checkFiles(Object.fromEntries(Object.entries(files).map(([path, json]) => [path, encode(json)])));
 const messages = (files, level = "error") => check(files).filter((mistake) => mistake.level === level).map(({ path, message }) => `${path}: ${message}`);
 
-test("the screens of the gallery have no errors, and its own drafts no warnings", () => {
+test("the screens of the gallery have no errors, and its own designs no warnings", () => {
   const found = checkFiles(readScreens());
   assert.deepEqual(found.filter(({ level }) => level === "error"), []);
   const fromFirmware = ["main", "climate", "particles", "summary", "co2-tile", "room"];

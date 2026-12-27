@@ -24,4 +24,4 @@ The schema does not find these mistakes. `src/format.js` does:
 ## When the firmware is merged
 
 1. Compare the schema, the examples and `parseScreenFile()` with the merged ones, and update the commit above.
-2. Take the notice out of `index.html`, and the `provisional` mark out of `tools/build-index.mjs`.
+2. Take the notice out of `index.html`.

@@ -3,7 +3,7 @@
   "id": "humidity",
   "name": "Humidity",
   "description": "Humidity as the main value, for bathrooms, cellars, laundries and greenhouses.",
-  "author": "CO2 Gadget (example)",
+  "author": "CO2 Gadget",
   "license": "GPL-3.0-or-later",
   "display": "tft",
   "size": [240, 135],

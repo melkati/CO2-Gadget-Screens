@@ -3,7 +3,7 @@
   "id": "daylight",
   "name": "Daylight",
   "description": "Black on white, for bright rooms, with a band of the color of the CO2 level.",
-  "author": "CO2 Gadget (example)",
+  "author": "CO2 Gadget",
   "license": "GPL-3.0-or-later",
   "display": "tft",
   "size": [320, 240],

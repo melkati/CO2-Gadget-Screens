@@ -3,7 +3,7 @@
   "id": "dashboard",
   "name": "Dashboard",
   "description": "Each measurement in its card, with a strip of the color of its level.",
-  "author": "CO2 Gadget (example)",
+  "author": "CO2 Gadget",
   "license": "GPL-3.0-or-later",
   "display": "tft",
   "size": [240, 135],

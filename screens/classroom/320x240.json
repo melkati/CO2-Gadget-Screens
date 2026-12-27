@@ -3,7 +3,7 @@
   "id": "classroom",
   "name": "Classroom",
   "description": "CO2 in a frame with the color of its level, and what each color means. For classrooms and meeting rooms.",
-  "author": "CO2 Gadget (example)",
+  "author": "CO2 Gadget",
   "license": "GPL-3.0-or-later",
   "display": "tft",
   "size": [320, 240],

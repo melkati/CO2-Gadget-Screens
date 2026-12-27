@@ -31,7 +31,7 @@ export function buildIndex() {
     }
     if (!first) throw new Error(`${id}: without screens`);
     const { name, author, license, description, display } = first;
-    return { id, name, author, license, description, display, builtIn: BUILT_IN.includes(id), provisional: true, files };
+    return { id, name, author, license, description, display, builtIn: BUILT_IN.includes(id), files };
   });
   return `${JSON.stringify({ version: 1, screens }, null, 2)}\n`;
 }

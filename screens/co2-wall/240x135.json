@@ -3,7 +3,7 @@
   "id": "co2-wall",
   "name": "CO2 wall",
   "description": "The whole display has the color of the CO2 level, to see it from the other side of the room.",
-  "author": "CO2 Gadget (example)",
+  "author": "CO2 Gadget",
   "license": "GPL-3.0-or-later",
   "display": "tft",
   "size": [240, 135],

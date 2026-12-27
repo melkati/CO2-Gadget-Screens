@@ -3,7 +3,7 @@
   "id": "comfort",
   "name": "Comfort",
   "description": "Temperature and humidity on dark blue, with the CO2.",
-  "author": "CO2 Gadget (example)",
+  "author": "CO2 Gadget",
   "license": "GPL-3.0-or-later",
   "display": "tft",
   "size": [320, 240],

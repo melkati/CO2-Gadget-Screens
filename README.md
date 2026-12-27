@@ -2,7 +2,7 @@
 
 Gallery of screens for the display of the [CO2 Gadget](https://github.com/melkati/CO2-Gadget), with a preview of each one drawn in the browser. It is part of [issue 335](https://github.com/melkati/CO2-Gadget/issues/335).
 
-**Draft.** The name of this repository and the example screens are provisional. The files use [format 1](docs/format.md) of the firmware, but the version that reads them is not published yet, so they cannot be installed on a device.
+**Draft.** The name of this repository is provisional. The files use [format 1](docs/format.md) of the firmware, but the version that reads them is not published yet, so they cannot be installed on a device.
 
 ## Use
 

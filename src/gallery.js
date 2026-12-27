@@ -62,7 +62,8 @@ function createCard(screen) {
   let shown;
 
   find("h2").textContent = screen.name;
-  find(".badge").textContent = screen.builtIn ? "Included in the firmware" : "Provisional example";
+  if (screen.builtIn) find(".badge").textContent = "Included in the firmware";
+  else find(".badge").remove();
   find(".description").textContent = screen.description;
   find(".author").textContent = screen.author;
   find(".license").textContent = screen.license;
