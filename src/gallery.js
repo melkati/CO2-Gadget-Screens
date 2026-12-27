@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The page of the gallery. ?size=320x170 opens it with the screens of that display.
+
+import { DISPLAYS } from "./displays.js";
+import { parseScreen } from "./format.js";
+import { paintScreen } from "./render.js";
+
+const PREVIEW_SCALE = 3; // Whole number, so that every pixel of the display has the same size
+const grid = document.getElementById("grid");
+const count = document.getElementById("count");
+const files = new Map();
+let screens = [];
+let filter = new URLSearchParams(location.search).get("size");
+if (!Object.hasOwn(DISPLAYS, filter ?? "")) filter = "";
+
+async function readFile(path) {
+  const response = await fetch(new URL(`../screens/${path}`, import.meta.url));
+  if (!response.ok) throw new Error(`${path}: error ${response.status}`);
+  return response;
+}
+
+function loadScreen(path) {
+  if (!files.has(path)) files.set(path, readFile(path).then((response) => response.text()).then(parseScreen));
+  return files.get(path);
+}
+
+function element(tag, properties) {
+  return Object.assign(document.createElement(tag), properties);
+}
+
+function createFilter() {
+  const options = [["", "All", ""], ...Object.entries(DISPLAYS).map(([size, display]) => [size, display.name, display.boards])];
+  const bar = element("div", { className: "options" });
+  for (const [size, name, boards] of options) {
+    const label = element("label");
+    const input = element("input", { type: "radio", name: "size", value: size, checked: size === filter });
+    input.addEventListener("change", () => {
+      filter = size;
+      const url = new URL(location.href);
+      if (size) url.searchParams.set("size", size);
+      else url.searchParams.delete("size");
+      history.replaceState(null, "", url);
+      showScreens();
+    });
+    const text = element("span");
+    text.append(element("strong", { textContent: name }));
+    if (boards) text.append(element("small", { textContent: boards }));
+    label.append(input, text);
+    bar.append(label);
+  }
+  document.getElementById("filter").append(bar);
+}
+
+function createCard(screen) {
+  const card = document.getElementById("cardTemplate").content.firstElementChild.cloneNode(true);
+  const find = (selector) => card.querySelector(selector);
+  const sizes = Object.keys(screen.files);
+  const canvas = find("canvas");
+  const download = find(".download");
+  const error = find(".error");
+  let shown;
+
+  find("h2").textContent = screen.name;
+  find(".badge").textContent = screen.builtIn ? "Included in the firmware" : "Provisional example";
+  find(".description").textContent = screen.description;
+  find(".author").textContent = screen.author;
+  find(".license").textContent = screen.license;
+
+  const buttons = sizes.map((size) => {
+    const button = element("button", { type: "button", textContent: DISPLAYS[size].name });
+    button.addEventListener("click", () => show(size));
+    return button;
+  });
+  find(".sizes").append(...buttons);
+
+  async function show(size) {
+    shown = size;
+    const path = screen.files[size];
+    buttons.forEach((button, index) => button.setAttribute("aria-pressed", sizes[index] === size));
+    canvas.setAttribute("aria-label", `Preview of ${screen.name} at ${DISPLAYS[size].name}`);
+    download.href = new URL(`../screens/${path}`, import.meta.url).href;
+    download.download = `${screen.id}-${size}.json`;
+    download.textContent = `Download JSON for ${DISPLAYS[size].name}`;
+    let problem = "";
+    try {
+      const parsed = await loadScreen(path);
+      if (shown !== size) return; // Another size was chosen meanwhile
+      paintScreen(canvas, parsed, { scale: PREVIEW_SCALE });
+    } catch (reason) {
+      if (shown !== size) return;
+      console.error(reason);
+      problem = `The preview could not be drawn. ${reason.message}`;
+    }
+    canvas.hidden = Boolean(problem);
+    error.hidden = !problem;
+    error.textContent = problem;
+  }
+
+  show(filter && sizes.includes(filter) ? filter : sizes[0]);
+  return card;
+}
+
+function showScreens() {
+  const visible = screens.filter((screen) => !filter || Object.hasOwn(screen.files, filter));
+  const number = visible.length === 1 ? "1 screen" : `${visible.length} screens`;
+  count.textContent = filter ? `${number} for ${DISPLAYS[filter].name}` : number;
+  grid.replaceChildren(...visible.map(createCard));
+}
+
+createFilter();
+try {
+  screens = (await (await readFile("index.json")).json()).screens;
+  showScreens();
+} catch (reason) {
+  console.error(reason);
+  count.textContent = "The list of screens could not be loaded. Reload the page to try again.";
+}
