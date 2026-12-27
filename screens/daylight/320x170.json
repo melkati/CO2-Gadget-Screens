@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "daylight",
+  "name": "Daylight",
+  "description": "Black on white, for bright rooms, with a band of the color of the CO2 level.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [320, 170],
+  "background": "white",
+  "items": [
+    { "type": "text", "text": "No CO2 sensor", "x": 160, "y": 71, "align": "center", "color": "black" },
+    { "type": "rect", "source": "co2", "x": 0, "y": 22, "width": 320, "height": 119, "fill": true, "color": "white" },
+    { "type": "rect", "source": "co2", "x": 0, "y": 0, "width": 320, "height": 22, "fill": true, "color": "auto" },
+    { "type": "value", "source": "co2", "x": 280, "y": 32, "font": "big", "align": "right", "color": "black" },
+    { "type": "units", "source": "co2", "x": 281, "y": 116, "font": "mini", "color": "black" },
+    { "type": "value", "source": "temperature", "x": 5, "y": 143, "units": true, "color": "black" },
+    { "type": "value", "source": "humidity", "x": 148, "y": 143, "units": true, "align": "center", "color": "black" },
+    { "type": "value", "source": "pm25", "x": 315, "y": 143, "label": "PM2.5 ", "align": "right", "color": "black" }
+  ]
+}

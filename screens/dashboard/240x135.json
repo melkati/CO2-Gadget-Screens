@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "dashboard",
+  "name": "Dashboard",
+  "description": "Each measurement in its card, with a strip of the color of its level.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [240, 135],
+  "background": "black",
+  "items": [
+    { "type": "icons", "x": 0, "y": 0 },
+    { "type": "battery", "x": 206, "y": 2 },
+    { "type": "rect", "source": "co2", "x": 0, "y": 25, "width": 117, "height": 53, "fill": true, "color": "#182028" },
+    { "type": "rect", "source": "co2", "x": 0, "y": 25, "width": 6, "height": 53, "fill": true, "color": "auto" },
+    { "type": "text", "text": "CO2", "x": 14, "y": 30, "source": "co2", "color": "lightgrey" },
+    { "type": "value", "source": "co2", "x": 14, "y": 53, "units": true, "color": "white" },
+    { "type": "rect", "source": "temperature", "x": 123, "y": 25, "width": 117, "height": 53, "fill": true, "color": "#182028" },
+    { "type": "rect", "source": "temperature", "x": 123, "y": 25, "width": 6, "height": 53, "fill": true, "color": "auto" },
+    { "type": "text", "text": "Temp.", "x": 137, "y": 30, "source": "temperature", "color": "lightgrey" },
+    { "type": "value", "source": "temperature", "x": 137, "y": 53, "units": true, "color": "white" },
+    { "type": "rect", "source": "humidity", "x": 0, "y": 82, "width": 117, "height": 53, "fill": true, "color": "#182028" },
+    { "type": "rect", "source": "humidity", "x": 0, "y": 82, "width": 6, "height": 53, "fill": true, "color": "auto" },
+    { "type": "text", "text": "Humidity", "x": 14, "y": 87, "source": "humidity", "color": "lightgrey" },
+    { "type": "value", "source": "humidity", "x": 14, "y": 110, "units": true, "color": "white" },
+    { "type": "rect", "source": "pm25", "x": 123, "y": 82, "width": 117, "height": 53, "fill": true, "color": "#182028" },
+    { "type": "rect", "source": "pm25", "x": 123, "y": 82, "width": 6, "height": 53, "fill": true, "color": "auto" },
+    { "type": "text", "text": "PM2.5", "x": 137, "y": 87, "source": "pm25", "color": "lightgrey" },
+    { "type": "value", "source": "pm25", "x": 137, "y": 110, "color": "white" }
+  ]
+}

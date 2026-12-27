@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "night",
+  "name": "Night",
+  "description": "Dim red, to leave it on the bedside table.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [320, 170],
+  "background": "black",
+  "items": [
+    { "type": "text", "text": "No CO2 sensor", "x": 160, "y": 57, "align": "center", "color": "#700000" },
+    { "type": "rect", "source": "co2", "x": 0, "y": 0, "width": 320, "height": 135, "fill": true, "color": "black" },
+    { "type": "value", "source": "co2", "x": 280, "y": 24, "font": "big", "align": "right", "color": "#700000" },
+    { "type": "units", "source": "co2", "x": 281, "y": 108, "font": "mini", "color": "#700000" },
+    { "type": "line", "x": 0, "y": 138, "x2": 319, "y2": 138, "color": "#400000" },
+    { "type": "value", "source": "temperature", "x": 6, "y": 145, "units": true, "color": "#700000" },
+    { "type": "value", "source": "humidity", "x": 314, "y": 145, "units": true, "align": "right", "color": "#700000" }
+  ]
+}

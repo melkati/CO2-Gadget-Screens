@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "dust",
+  "name": "Particles in detail",
+  "description": "PM2.5 as the main value, with PM1, PM4 and PM10. Needs a particle sensor.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [320, 240],
+  "background": "black",
+  "items": [
+    { "type": "text", "text": "No particle sensor", "x": 160, "y": 110, "align": "center", "color": "lightgrey" },
+    { "type": "rect", "source": "pm25", "x": 0, "y": 0, "width": 320, "height": 240, "fill": true, "color": "black" },
+    { "type": "text", "text": "Particles", "x": 160, "y": 6, "source": "pm25", "align": "center", "color": "lightgrey" },
+    { "type": "value", "source": "pm25", "x": 270, "y": 34, "font": "big", "align": "right" },
+    { "type": "text", "text": "PM", "x": 273, "y": 90, "source": "pm25", "color": "auto" },
+    { "type": "text", "text": "2.5", "x": 274, "y": 111, "source": "pm25", "color": "auto" },
+    { "type": "line", "source": "pm25", "x": 0, "y": 158, "x2": 319, "y2": 158, "color": "darkgrey" },
+    { "type": "units", "source": "pm25", "x": 4, "y": 190, "color": "lightgrey" },
+    { "type": "text", "text": "PM1", "x": 112, "y": 164, "source": "pm1", "align": "center", "color": "lightgrey" },
+    { "type": "value", "source": "pm1", "x": 112, "y": 190, "align": "center" },
+    { "type": "text", "text": "PM4", "x": 194, "y": 164, "source": "pm4", "align": "center", "color": "lightgrey" },
+    { "type": "value", "source": "pm4", "x": 194, "y": 190, "align": "center" },
+    { "type": "text", "text": "PM10", "x": 276, "y": 164, "source": "pm10", "align": "center", "color": "lightgrey" },
+    { "type": "value", "source": "pm10", "x": 276, "y": 190, "align": "center" }
+  ]
+}

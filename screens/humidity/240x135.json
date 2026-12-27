@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "humidity",
+  "name": "Humidity",
+  "description": "Humidity as the main value, for bathrooms, cellars, laundries and greenhouses.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [240, 135],
+  "background": "black",
+  "items": [
+    { "type": "text", "text": "No humidity sensor", "x": 120, "y": 45, "align": "center", "color": "lightgrey" },
+    { "type": "rect", "source": "humidity", "x": 0, "y": 0, "width": 240, "height": 110, "fill": true, "color": "black" },
+    { "type": "text", "text": "Humidity", "x": 120, "y": 1, "source": "humidity", "align": "center", "color": "lightgrey" },
+    { "type": "value", "source": "humidity", "x": 186, "y": 23, "font": "big", "align": "right", "color": "white" },
+    { "type": "units", "source": "humidity", "x": 190, "y": 27, "color": "white" },
+    { "type": "rect", "source": "humidity", "x": 8, "y": 100, "width": 224, "height": 7, "radius": 3, "fill": true, "color": "auto" },
+    { "type": "value", "source": "temperature", "x": 6, "y": 112, "icon": true, "units": true },
+    { "type": "value", "source": "co2", "x": 234, "y": 112, "units": true, "align": "right" }
+  ]
+}

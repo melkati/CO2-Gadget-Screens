@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "co2-wall",
+  "name": "CO2 wall",
+  "description": "The whole display has the color of the CO2 level, to see it from the other side of the room.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [320, 170],
+  "background": "black",
+  "items": [
+    { "type": "text", "text": "No CO2 sensor", "x": 160, "y": 75, "align": "center", "color": "lightgrey" },
+    { "type": "rect", "source": "co2", "x": 0, "y": 0, "width": 320, "height": 170, "fill": true, "color": "auto" },
+    { "type": "value", "source": "co2", "x": 160, "y": 18, "font": "big", "align": "center", "color": "black" },
+    { "type": "units", "source": "co2", "x": 160, "y": 127, "align": "center", "color": "black" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "comfort",
+  "name": "Comfort",
+  "description": "Temperature and humidity on dark blue, with the CO2.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [320, 240],
+  "background": "#081828",
+  "items": [
+    { "type": "text", "text": "No climate sensor", "x": 160, "y": 43, "align": "center", "color": "lightgrey" },
+    { "type": "rect", "source": "temperature", "x": 0, "y": 0, "width": 320, "height": 106, "fill": true, "color": "#081828" },
+    { "type": "rect", "source": "temperature", "x": 0, "y": 0, "width": 8, "height": 106, "fill": true, "color": "auto" },
+    { "type": "value", "source": "temperature", "x": 286, "y": 3, "font": "big", "align": "right", "color": "white" },
+    { "type": "units", "source": "temperature", "x": 290, "y": 6, "color": "white" },
+    { "type": "rect", "source": "humidity", "x": 0, "y": 110, "width": 8, "height": 104, "fill": true, "color": "auto" },
+    { "type": "value", "source": "humidity", "x": 286, "y": 111, "font": "big", "align": "right", "color": "white" },
+    { "type": "units", "source": "humidity", "x": 290, "y": 114, "color": "white" },
+    { "type": "value", "source": "co2", "x": 160, "y": 217, "units": true, "align": "center" }
+  ]
+}

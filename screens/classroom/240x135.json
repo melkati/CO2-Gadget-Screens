@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "classroom",
+  "name": "Classroom",
+  "description": "CO2 in a frame with the color of its level, and what each color means. For classrooms and meeting rooms.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [240, 135],
+  "background": "black",
+  "items": [
+    { "type": "rect", "source": "co2", "x": 0, "y": 0, "width": 240, "height": 135, "fill": true, "color": "auto" },
+    { "type": "rect", "x": 6, "y": 6, "width": 228, "height": 123, "radius": 6, "fill": true, "color": "black" },
+    { "type": "text", "text": "No CO2 sensor", "x": 120, "y": 34, "align": "center", "color": "lightgrey" },
+    { "type": "rect", "source": "co2", "x": 22, "y": 8, "width": 196, "height": 73, "fill": true, "color": "black" },
+    { "type": "value", "source": "co2", "x": 120, "y": 8, "font": "big", "align": "center" },
+    { "type": "text", "text": "CO2 in ppm", "x": 120, "y": 82, "align": "center", "color": "lightgrey" },
+    { "type": "rect", "x": 10, "y": 104, "width": 40, "height": 23, "radius": 5, "fill": true, "color": "green" },
+    { "type": "text", "text": "OK", "x": 30, "y": 105, "align": "center", "color": "black" },
+    { "type": "rect", "x": 54, "y": 104, "width": 88, "height": 23, "radius": 5, "fill": true, "color": "orange" },
+    { "type": "text", "text": "Air soon", "x": 98, "y": 105, "align": "center", "color": "black" },
+    { "type": "rect", "x": 146, "y": 104, "width": 84, "height": 23, "radius": 5, "fill": true, "color": "red" },
+    { "type": "text", "text": "Air now", "x": 188, "y": 105, "align": "center", "color": "black" }
+  ]
+}
