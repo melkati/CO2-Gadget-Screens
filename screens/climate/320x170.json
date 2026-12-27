@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "climate",
+  "name": "Climate",
+  "description": "Temperature as the main value, with CO₂ and humidity.",
+  "author": "CO2 Gadget",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [320, 170],
+  "background": "black",
+  "items": [
+    { "type": "value", "source": "temperature", "x": 287, "y": 137, "font": "big", "align": "right", "color": "auto" },
+    { "type": "units", "source": "temperature", "x": 287, "y": 120, "color": "auto" },
+    { "type": "value", "source": "co2", "x": 1, "y": 145, "font": "small", "color": "auto" },
+    { "type": "value", "source": "humidity", "x": 260, "y": 145, "font": "small", "color": "auto" },
+    { "type": "battery", "x": 286, "y": 2 },
+    { "type": "batteryVoltage", "x": 228, "y": 2 },
+    { "type": "icons", "x": 0, "y": 0 }
+  ]
+}

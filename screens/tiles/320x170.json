@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "tiles",
+  "name": "Tiles",
+  "description": "CO₂, temperature, humidity and PM2.5, each one in its box.",
+  "author": "CO2 Gadget (example)",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [320, 170],
+  "background": "black",
+  "items": [
+    { "type": "rect", "x": 4, "y": 28, "width": 154, "height": 67, "radius": 6, "color": "darkgrey" },
+    { "type": "text", "text": "CO2", "x": 81, "y": 38, "color": "lightgrey", "align": "center" },
+    { "type": "value", "source": "co2", "x": 81, "y": 64, "font": "small", "color": "auto", "align": "center" },
+    { "type": "rect", "x": 162, "y": 28, "width": 154, "height": 67, "radius": 6, "color": "darkgrey" },
+    { "type": "text", "text": "Temperature", "x": 239, "y": 38, "color": "lightgrey", "align": "center" },
+    { "type": "value", "source": "temperature", "x": 239, "y": 64, "font": "small", "color": "auto", "icon": false, "align": "center" },
+    { "type": "rect", "x": 4, "y": 101, "width": 154, "height": 67, "radius": 6, "color": "darkgrey" },
+    { "type": "text", "text": "Humidity", "x": 81, "y": 111, "color": "lightgrey", "align": "center" },
+    { "type": "value", "source": "humidity", "x": 81, "y": 137, "font": "small", "color": "auto", "icon": false, "align": "center" },
+    { "type": "rect", "x": 162, "y": 101, "width": 154, "height": 67, "radius": 6, "color": "darkgrey" },
+    { "type": "text", "text": "PM2.5", "x": 239, "y": 111, "color": "lightgrey", "align": "center" },
+    { "type": "value", "source": "pm25", "x": 239, "y": 137, "font": "small", "color": "auto", "label": "", "align": "center" },
+    { "type": "battery", "x": 286, "y": 2 },
+    { "type": "icons", "x": 0, "y": 0 }
+  ]
+}

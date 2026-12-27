@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "screens": [
+    {
+      "id": "main",
+      "name": "Main",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "CO₂ with temperature, particles and humidity. The default screen of the device.",
+      "display": "tft",
+      "builtIn": true,
+      "provisional": true,
+      "files": {
+        "240x135": "main/240x135.json",
+        "320x170": "main/320x170.json",
+        "320x240": "main/320x240.json"
+      }
+    },
+    {
+      "id": "climate",
+      "name": "Climate",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "Temperature as the main value, with CO₂ and humidity.",
+      "display": "tft",
+      "builtIn": true,
+      "provisional": true,
+      "files": {
+        "240x135": "climate/240x135.json",
+        "320x170": "climate/320x170.json",
+        "320x240": "climate/320x240.json"
+      }
+    },
+    {
+      "id": "particles",
+      "name": "Particles",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "PM2.5 as the main value. Needs a particle sensor.",
+      "display": "tft",
+      "builtIn": true,
+      "provisional": true,
+      "files": {
+        "240x135": "particles/240x135.json",
+        "320x170": "particles/320x170.json",
+        "320x240": "particles/320x240.json"
+      }
+    },
+    {
+      "id": "summary",
+      "name": "Summary",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "All the measurements at a glance, in two columns.",
+      "display": "tft",
+      "builtIn": true,
+      "provisional": true,
+      "files": {
+        "240x135": "summary/240x135.json",
+        "320x170": "summary/320x170.json",
+        "320x240": "summary/320x240.json"
+      }
+    },
+    {
+      "id": "co2-only",
+      "name": "CO₂ only",
+      "author": "CO2 Gadget (example)",
+      "license": "GPL-3.0-or-later",
+      "description": "Just the CO₂ value, for those who want nothing else.",
+      "display": "tft",
+      "builtIn": false,
+      "provisional": true,
+      "files": {
+        "240x135": "co2-only/240x135.json",
+        "320x170": "co2-only/320x170.json",
+        "320x240": "co2-only/320x240.json"
+      }
+    },
+    {
+      "id": "night",
+      "name": "Night",
+      "author": "CO2 Gadget (example)",
+      "license": "GPL-3.0-or-later",
+      "description": "Dim red, to leave it on the bedside table.",
+      "display": "tft",
+      "builtIn": false,
+      "provisional": true,
+      "files": {
+        "240x135": "night/240x135.json",
+        "320x170": "night/320x170.json"
+      }
+    },
+    {
+      "id": "tiles",
+      "name": "Tiles",
+      "author": "CO2 Gadget (example)",
+      "license": "GPL-3.0-or-later",
+      "description": "CO₂, temperature, humidity and PM2.5, each one in its box.",
+      "display": "tft",
+      "builtIn": false,
+      "provisional": true,
+      "files": {
+        "320x170": "tiles/320x170.json",
+        "320x240": "tiles/320x240.json"
+      }
+    }
+  ]
+}
