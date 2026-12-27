@@ -1,0 +1,1 @@
+{ "name": "co2-gadget-screens", "private": true, "type": "module", "license": "GPL-3.0-or-later", "scripts": { "test": "node --test" } }
