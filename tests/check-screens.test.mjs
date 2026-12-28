@@ -17,7 +17,7 @@ const messages = (files, level = "error") => check(files).filter((mistake) => mi
 test("the screens of the gallery have no errors, and its own designs no warnings", () => {
   const found = checkFiles(readScreens());
   assert.deepEqual(found.filter(({ level }) => level === "error"), []);
-  const fromFirmware = ["main", "climate", "particles", "summary", "chart", "co2-tile", "room"];
+  const fromFirmware = ["main", "climate", "particles", "summary", "chart", "co2-tile", "room", "room-co2"];
   assert.deepEqual(found.filter(({ path }) => !fromFirmware.includes(path.split("/")[0])), []);
 });
 
@@ -31,7 +31,7 @@ test("each mistake is found", () => {
     [{ [small]: { ...base, background: null } }, /Schema/],
     [{ [small]: { ...base, id: "b" } }, /its folder is "a"/],
     [{ "a/320x170.json": base }, /size is 240x135/],
-    [{ "a/200x200.json": base }, /path must be/],
+    [{ "a/200x201.json": base }, /path must be/],
     [{ "a.json": base }, /path must be/],
     [{ "A/240x135.json": base }, /path must be/],
     [{ "a/readme.txt": "hello" }, /path must be/],

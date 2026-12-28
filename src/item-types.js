@@ -14,6 +14,7 @@
 //
 // handles are the points that can be dragged to change the size: the properties for its x and its y
 
+import { COLOR_NAMES, MONO_COLOR_NAMES } from "./format.js";
 import { HISTORY_SOURCES, MAX_HOURS } from "./history.js";
 import { SOURCES } from "./measurements.js";
 
@@ -27,7 +28,7 @@ const onlyWith = { ...source, label: "Only with the sensor of", default: "", cho
 const autoColor = { name: "color", label: "Color", kind: "color", default: "auto" };
 const color = { ...autoColor, default: "white" };
 const align = { name: "align", label: "X is its", kind: "choice", default: "left", choices: { left: "Left end", center: "Center", right: "Right end" } };
-const font = { name: "font", label: "Font", kind: "choice", default: "small", choices: { small: "Small", big: "Big, only digits", mini: "Mini, only “ppm”" } };
+const font = { name: "font", label: "Font", kind: "choice", default: "small", choices: { small: "Small", big: "Big, only digits", mini: "Mini" } };
 const flag = (name, label, when) => ({ name, label, kind: "flag", default: false, when });
 
 const hasHistory = ({ source }) => HISTORY_SOURCES.includes(source);
@@ -113,10 +114,26 @@ export const ITEM_TYPES = {
 export const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 const typeOf = (item) => (isObject(item) && Object.hasOwn(ITEM_TYPES, item.type) ? ITEM_TYPES[item.type] : null);
 
-export const findField = (item, name) => typeOf(item)?.fields.find((field) => field.name === name);
+// display is its type, as in displays.js. A color also has choices, and other: if it can be any other one
+function fieldsOf(item, display) {
+  return (typeOf(item)?.fields ?? []).map((field) => {
+    if (field.name === "font" && display === "tft") return { ...field, choices: { ...field.choices, mini: "Mini, only “ppm”" } };
+    if (field.kind !== "color") return field;
+    if (display === "tft") {
+      const hasAuto = field.default === "auto" || Boolean(item.source) || item.color === "auto";
+      return { ...field, choices: colorChoices(COLOR_NAMES, hasAuto && "By its level"), other: true };
+    }
+    const isWarning = ["line", "rect"].includes(item.type) && item.source;
+    return { ...field, default: "auto", choices: colorChoices(MONO_COLOR_NAMES, isWarning ? "Automatic, only while it is high" : "Automatic") };
+  });
+}
+
+export const colorChoices = (names, auto) => ({ ...(auto && { auto }), ...Object.fromEntries(names.map((name) => [name, name])) });
+
+export const findField = (item, name, display) => fieldsOf(item, display).find((field) => field.name === name);
 
 // Fields to show for an item. None if its type is unknown
-export const itemFields = (item) => (typeOf(item)?.fields ?? []).filter(({ name, when }) => !when || when(item) || Object.hasOwn(item, name));
+export const itemFields = (item, display) => fieldsOf(item, display).filter(({ name, when }) => !when || when(item) || Object.hasOwn(item, name));
 export const itemHandles = (item) => typeOf(item)?.handles ?? [];
 export const itemNote = (item) => typeOf(item)?.note ?? "";
 

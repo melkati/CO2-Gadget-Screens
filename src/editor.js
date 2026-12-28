@@ -5,10 +5,10 @@
 
 import { CASES } from "./cases.js";
 import { COLORS } from "./colors.js";
-import { DISPLAYS } from "./displays.js";
-import { History, addItem, alignItems, blankScreen, checkScreen, dragHandle, duplicateItems, moveItems, openScreen, removeItems, reorderItems, screenSize, screenText, setItemProperty, setProperty } from "./document.js";
-import { COLOR_NAMES, MAX_FILE_SIZE, MAX_ITEMS, MAX_TEXTS, parseScreen } from "./format.js";
-import { ITEM_TYPES, describeItem, itemFields, itemHandles, itemNote } from "./item-types.js";
+import { DISPLAYS, defaultBackground } from "./displays.js";
+import { History, addItem, alignItems, blankScreen, checkScreen, displayType, dragHandle, duplicateItems, moveItems, openScreen, removeItems, reorderItems, screenSize, screenText, setItemProperty, setProperty, setSize } from "./document.js";
+import { COLOR_NAMES, MAX_FILE_SIZE, MAX_ITEMS, MAX_TEXTS, MONO_COLOR_NAMES, parseScreen } from "./format.js";
+import { ITEM_TYPES, colorChoices, describeItem, itemFields, itemHandles, itemNote } from "./item-types.js";
 import { checkLayout } from "./layout.js";
 import { LICENSES } from "./licenses.js";
 import { itemBox, paintScreen } from "./render.js";
@@ -402,7 +402,7 @@ function createField(form, field) {
     };
     row.append(label, input);
   } else if (kind === "color") {
-    const names = [...(field.default === "auto" || field.hasAuto ? [["auto", "By its level"]] : []), ...COLOR_NAMES.map((color) => [color, color]), ["custom", "Other…"]];
+    const names = [...Object.entries(field.choices), ["custom", "Other…"]];
     input = element("select", { id }, ...names.map(([value, text]) => element("option", { value, textContent: text })));
     const picker = element("input", { type: "color" });
     picker.setAttribute("aria-label", `${field.label}: other`);
@@ -412,7 +412,8 @@ function createField(form, field) {
       const color = value ?? field.default;
       const isNamed = names.some(([known]) => known === color && known !== "custom");
       input.value = isNamed ? color : "custom";
-      picker.hidden = color === "auto";
+      picker.hidden = !field.other || color === "auto";
+      input.lastChild.hidden = !field.other && isNamed;
       if (/^#[0-9a-f]{6}$/i.test(color)) picker.value = color.toLowerCase();
       else if (Object.hasOwn(COLORS, color)) picker.value = toHex(COLORS[color]);
     };
@@ -460,11 +461,10 @@ function showItemForm() {
   if (!indexes.length) return say("Select an item to change it.");
   if (indexes.length > 1) return say(`${indexes.length} items selected. You can move, align, copy, reorder or delete them together.`);
   const [index] = indexes;
-  // A color can follow the level only with a measurement
-  const fields = itemFields(item).map((field) => (field.kind === "color" ? { ...field, hasAuto: Boolean(item.source) || item.color === "auto" } : field));
+  const fields = itemFields(item, displayType(current()));
   if (!fields.length) return say("The editor does not know this type. You can delete it.");
-  const hasAuto = fields.some((field) => field.hasAuto);
-  showForm(form, `${item.type} ${index} ${hasAuto}`, fields, item, errorsOf(index), (name, value) => setField(index, name, value));
+  const colors = Object.values(fields.find(({ kind }) => kind === "color")?.choices ?? {});
+  showForm(form, `${item.type} ${index} ${colors}`, fields, item, errorsOf(index), (name, value) => setField(index, name, value));
   const hidden = !boxOf(index) && !errorsOf(index).length;
   const note = [itemNote(item), hidden ? "It is not drawn with these readings." : ""].filter(Boolean).join(" ");
   form.querySelector(".help")?.remove();
@@ -478,15 +478,18 @@ const SCREEN_FIELDS = [
   { name: "author", label: "Author", kind: "text", default: "" },
   { name: "license", label: "License", kind: "text", default: "", list: LICENSES },
   { name: "size", label: "Display size", kind: "choice", choices: Object.fromEntries(Object.entries(DISPLAYS).map(([size, { name, boards }]) => [size, `${name}, ${boards}`])) },
-  { name: "background", label: "Background", kind: "color", default: "black" },
 ];
 const idFrom = (name) => String(name ?? "").normalize("NFD").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 16).trim().replaceAll(" ", "-");
 
 function showScreenForm() {
   const json = current();
-  showForm($("screenForm"), "screen", SCREEN_FIELDS, { ...json, size: json.size.join("x") }, checked.errors.filter(({ item }) => !item), (name, value) => {
-    const field = SCREEN_FIELDS.find((found) => found.name === name);
-    let changed = setProperty(json, name, name === "size" ? value.split("x").map(Number) : value, field.default === "" ? undefined : field.default);
+  const type = displayType(json);
+  const isTFT = type === "tft";
+  const background = { name: "background", label: "Background", kind: "color", default: defaultBackground(type), choices: colorChoices(isTFT ? COLOR_NAMES : MONO_COLOR_NAMES), other: isTFT };
+  const fields = [...SCREEN_FIELDS, background];
+  showForm($("screenForm"), `screen ${type}`, fields, { ...json, size: json.size.join("x") }, checked.errors.filter(({ item }) => !item), (name, value) => {
+    const field = fields.find((found) => found.name === name);
+    let changed = name === "size" ? setSize(json, value) : setProperty(json, name, value, field.default === "" ? undefined : field.default);
     // The id follows the name until it is another one
     if (name === "name" && idFrom(value) && json.id === (idFrom(json.name) || json.id)) changed = { ...changed, id: idFrom(value) };
     change({ json: changed }, `screen ${name}`);

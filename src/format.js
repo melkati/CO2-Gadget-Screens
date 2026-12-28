@@ -6,11 +6,13 @@
 //
 // Result of parseScreen():
 //   { format, id, name, author, license, description, display, width, height, background, items }
-// Each item has type, x, y and what that type needs. Colors are RGB565, or null for automatic.
+// Each item has type, x, y and what that type needs. Colors are RGB565, or null for automatic. On
+// e-ink and OLED displays, they are only black and white.
 //
 // parseScreen() stops at the first mistake, as the device. inspectScreen() finds all of them, for the editor.
 
 import { COLORS, parseHexColor } from "./colors.js";
+import { DISPLAYS, defaultBackground } from "./displays.js";
 import { HISTORY_SOURCES, MAX_HOURS, STATS } from "./history.js";
 import { SOURCES } from "./measurements.js";
 
@@ -21,11 +23,13 @@ export const MAX_ITEMS = 32;
 const MAX_TEXT = 32; // Bytes of each text or label
 export const MAX_TEXTS = 256; // Bytes of all of them together, with one more for each one
 
-export const SIZES = ["240x135", "320x170", "320x240"];
+export const SIZES = Object.keys(DISPLAYS);
+const DISPLAY_TYPES = [...new Set(Object.values(DISPLAYS).map(({ type }) => type))];
 export const TYPES = ["icons", "battery", "batteryVoltage", "value", "units", "text", "line", "rect", "chart"];
 export const FONTS = ["small", "big", "mini"];
 export const ALIGNMENTS = ["left", "center", "right"];
 export const COLOR_NAMES = ["black", "white", "lightgrey", "darkgrey", "red", "orange", "yellow", "green", "cyan", "skyblue", "blue", "magenta"];
+export const MONO_COLOR_NAMES = ["black", "white"];
 const WITH_ICON = ["temperature", "humidity"];
 
 // field is the name of the wrong property and item its position from 1, as the device says them
@@ -89,15 +93,22 @@ function readScreen(json, attempt, texts) {
   const name = attempt(() => top.text("name", 32), "");
   const author = attempt(() => top.text("author", 64, ""), "");
   const license = attempt(() => top.text("license", 64, ""), "");
-  const display = attempt(() => top.choice("display", ["tft"]), "tft");
   const { size, items } = json;
+  // Each size is of one type of display. With another one in the file, the rest is read for its size
+  const type = Array.isArray(size) ? DISPLAYS[size.join("x")]?.type : undefined;
+  const display = type ?? "tft";
+  attempt(() => {
+    const written = top.choice("display", DISPLAY_TYPES);
+    top.check("display", !type || written === type, `must be "${type}" with this size`);
+  });
   attempt(() => top.check("size", Array.isArray(size) && size.length === 2 && size.every(Number.isInteger) && SIZES.includes(size.join("x")), `must be one of: ${SIZES.join(", ")}`));
   const [width, height] = size;
+  const byDefault = COLORS[defaultBackground(display)];
   const background = attempt(() => {
-    const color = top.color("background", COLORS.black);
+    const color = top.color("background", byDefault, display);
     top.check("background", color !== null, 'cannot be "auto"');
     return color;
-  }, COLORS.black);
+  }, byDefault);
   attempt(() => top.check("items", Array.isArray(items) && items.length >= 1 && items.length <= MAX_ITEMS, `must be a list of 1 to ${MAX_ITEMS} items`));
 
   return {
@@ -111,12 +122,12 @@ function readScreen(json, attempt, texts) {
     width,
     height,
     background,
-    items: items.map((item, index) => attempt(() => readItem(new Fields(isObject(item) ? item : {}, index + 1), width, height, texts), null)),
+    items: items.map((item, index) => attempt(() => readItem(new Fields(isObject(item) ? item : {}, index + 1), display, width, height, texts), null)),
   };
 }
 
 // In the same order as the device, to find the same mistake first
-function readItem(fields, width, height, texts) {
+function readItem(fields, display, width, height, texts) {
   const type = fields.choice("type", TYPES);
   const x = fields.integer("x", 0, width);
   const y = fields.integer("y", 0, height - 1);
@@ -124,8 +135,8 @@ function readItem(fields, width, height, texts) {
   const source = fields.choice("source", SOURCES, isMeasurement ? undefined : null);
   const font = fields.choice("font", FONTS, "small");
   const align = fields.choice("align", ALIGNMENTS, "left");
-  const color = fields.color("color", isMeasurement ? null : COLORS.white);
-  fields.check("color", color !== null || source !== null, 'can only be "auto" with a source');
+  const color = fields.color("color", isMeasurement || display !== "tft" ? null : COLORS.white, display);
+  fields.check("color", display !== "tft" || color !== null || source !== null, 'can only be "auto" with a source');
   const item = { type, x, y, source, font, align, color };
 
   if (type === "text") item.text = readText(fields, "text", undefined, texts);
@@ -151,14 +162,14 @@ function readItem(fields, width, height, texts) {
     item.fill = fields.flag("fill");
     if (type === "rect") item.radius = fields.integer("radius", 0, Math.floor(Math.min(item.width, item.height) / 2), 0);
   }
-  fields.check("font", hasCharacters(item), `"${font}" does not have the characters of this item`);
+  fields.check("font", hasCharacters(item, display), `"${font}" does not have the characters of this item`);
   item.label ??= "";
   return item;
 }
 
-// The big font only has digits, point and hyphen, and the mini font only "m" and "p"
-function hasCharacters({ type, font, source, text, label, units, icon }) {
-  if (font === "small") return true;
+// The big font only has digits, point and hyphen, and the mini font of the TFT displays only "m" and "p"
+function hasCharacters({ type, font, source, text, label, units, icon }, display) {
+  if (font === "small" || (font === "mini" && display !== "tft")) return true;
   if (type === "text") return (font === "big" ? /^[0-9.-]+$/ : /^[mp]+$/).test(text);
   if (font === "big") return type === "value" && label === null && !units && !icon;
   return type === "units" && source === "co2";
@@ -212,7 +223,11 @@ class Fields {
     return this.#read(name, fallback, (value) => choices.includes(value), `one of: ${choices.join(", ")}`);
   }
 
-  color(name, fallback) {
+  color(name, fallback, display) {
+    if (display !== "tft") {
+      const value = this.choice(name, ["auto", ...MONO_COLOR_NAMES], fallback);
+      return typeof value !== "string" || value === "auto" ? (value === "auto" ? null : value) : COLORS[value];
+    }
     const isValid = (value) => value === "auto" || COLOR_NAMES.includes(value) || parseHexColor(value) !== undefined;
     const value = this.#read(name, fallback, isValid, `"auto", "#RRGGBB" or one of: ${COLOR_NAMES.join(", ")}`);
     if (typeof value !== "string") return value;

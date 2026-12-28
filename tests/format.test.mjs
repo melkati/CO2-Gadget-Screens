@@ -67,7 +67,7 @@ test("the device and the schema reject the same files", () => {
     name: [undefined, "", "x".repeat(33), 5],
     author: ["x".repeat(65), 5],
     license: ["x".repeat(65), false],
-    display: [undefined, "eink"],
+    display: [undefined, "lcd", "eink"],
     size: [undefined, [240], [135, 240], [240, 135, 1], "240x135", ["240", "135"], [240.5, 135], [true, 135], [[240], 135], { 0: 240, 1: 135 }],
     background: ["auto", "gray", "silver", "#12345", "#12345g", 0],
     items: [undefined, [], {}, repeat(33, icons)],

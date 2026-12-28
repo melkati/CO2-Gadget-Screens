@@ -24,14 +24,14 @@ export function buildIndex() {
       const screen = parseScreen(readFileSync(new URL(path, folder), "utf8"));
       if (screen.id !== id || `${screen.width}x${screen.height}` !== size) throw new Error(`${path}: id or size do not match its path`);
       first ??= screen;
-      for (const field of ["format", "name", "author", "license", "description", "display"]) {
+      for (const field of ["format", "name", "author", "license", "description"]) {
         if (screen[field] !== first[field]) throw new Error(`${path}: ${field} is different in another size`);
       }
       files[size] = path;
     }
     if (!first) throw new Error(`${id}: without screens`);
-    const { format, name, author, license, description, display } = first;
-    return { id, format, name, author, license, description, display, builtIn: BUILT_IN.includes(id), files };
+    const { format, name, author, license, description } = first;
+    return { id, format, name, author, license, description, builtIn: BUILT_IN.includes(id), files };
   });
   return `${JSON.stringify({ version: 1, screens }, null, 2)}\n`;
 }

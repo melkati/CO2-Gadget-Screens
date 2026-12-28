@@ -1,7 +1,7 @@
 # Share a screen
 
 1. Choose an `id` that no other folder of `screens/` has: 1 to 16 lowercase letters, digits and hyphens.
-2. Create `screens/<id>/<size>.json`. The size is `240x135`, `320x170` or `320x240`. One is enough, and all three are better. `name`, `author`, `license` and `description` must be the same in all of them.
+2. Create `screens/<id>/<size>.json`. The size is one of `src/displays.js`: `240x135`, `320x170` and `320x240` for TFT displays, `250x122`, `212x104`, `296x128` and `200x200` for e-ink, and `128x64` for OLED. One is enough, and all the ones of a type are better. E-ink and OLED displays only have the colors `black`, `white` and `auto`. `name`, `author`, `license` and `description` must be the same in all of them.
 3. Write it with [format 1](docs/format.md). The easiest way is the [editor](https://co2gadget-screens.emariete.com/editor.html), empty or with a copy of another screen, if its license allows it.
 4. Look at it with long values, and without readings or sensors:
 

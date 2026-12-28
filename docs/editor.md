@@ -26,9 +26,11 @@ Select the items in their list, with Ctrl or Shift for several. On a phone, use 
 ## Another type of item
 
 1. `src/format.js`: its properties in `readItem()`, as the firmware reads them, and its name in `TYPES`. Update the schema in `docs/`.
-2. `src/render.js`: its drawing in `DRAW`, and its place in `itemBox()`.
+2. `src/render.js`: its drawing in `DRAW`, and its place in `itemBox()`. The same in `src/render-mono.js`, for the displays of one color.
 3. `src/item-types.js`: its name, the fields to show and how it starts. The editor needs nothing else.
 
 `tests/editor.test.mjs` checks that every type can be added in every size, and that the choices, limits and default values of the editor are those of the format.
 
-For another display, add it to `src/displays.js` and its size to `SIZES` in `src/format.js`.
+For another display, add it to `src/displays.js`.
+
+When the size changes to a display of another type, the colors go back to the automatic ones, because e-ink and OLED displays only have black and white. The positions do not change.

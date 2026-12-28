@@ -2,13 +2,15 @@
 //
 // Draws a screen (the result of parseScreen()) with some data, as drawScreen() and drawFileItem() in
 // CO2_Gadget_TFT.h. As in the firmware, each piece is drawn on a small opaque image and then copied
-// to its place, so a later item hides what is below it.
+// to its place, so a later item hides what is below it. The displays of one color are in render-mono.js.
 
 import { COLORS } from "./colors.js";
 import { DISPLAYS } from "./displays.js";
 import { historyChart, historyStat } from "./history.js";
 import { ICONS } from "./generated/icons.js";
-import { SAMPLE_DATA, batteryVoltageColor, measurementColor, measurementText, unitsText } from "./measurements.js";
+import { beforeX, isHidden, itemText } from "./item-text.js";
+import { SAMPLE_DATA, batteryVoltageColor, measurementColor } from "./measurements.js";
+import { monoItemBox, renderMonoScreen } from "./render-mono.js";
 import { loadFont } from "./smooth-font.js";
 import { Surface } from "./surface.js";
 
@@ -21,6 +23,7 @@ const SMALL_FONT_HEIGHT = 21;
 export function renderScreen(screen, data = SAMPLE_DATA) {
   const display = DISPLAYS[`${screen.width}x${screen.height}`];
   if (!display) throw new Error(`There is no display of ${screen.width}x${screen.height}`);
+  if (display.type !== "tft") return renderMonoScreen(screen, data);
   const surface = new Surface(screen.width, screen.height, screen.background);
   const font = (role) => loadFont(display.fonts[role]);
   screen.items.forEach((item, index) => {
@@ -38,9 +41,6 @@ export function paintScreen(canvas, screen, { data = SAMPLE_DATA, scale = 1 } = 
   canvas.height = image.height;
   canvas.getContext("2d").putImageData(new ImageData(image.data, image.width, image.height), 0, 0);
 }
-
-// Without the sensor of its source, nothing of the item is drawn
-const isHidden = ({ source }, data) => source !== null && data[source] === undefined;
 
 function itemColor({ color, source, stat, hours }, data) {
   if (color !== null) return color;
@@ -60,18 +60,10 @@ function itemBackground({ items, background }, index, data) {
   return below ? itemColor(below, data) : background;
 }
 
-// getItemText()
-function itemText(item, data) {
-  if (item.type === "text") return item.text;
-  if (item.type === "units") return unitsText(item.source, data);
-  const value = item.stat ? String(historyStat(item.source, item.stat, item.hours, data) ?? "") : measurementText(item.source, data);
-  const units = item.stat === "period" ? " h" : unitsText(item.source, data);
-  return item.label + (value || "--") + (item.units ? units : "");
-}
-
 // Place that an item takes with some data: { left, top, right, bottom }, or null if it is not drawn.
-// It can be partly outside the display
+// It can be partly outside the display. margin, if any, is what it also paints on each side
 export function itemBox(screen, item, data) {
+  if (DISPLAYS[`${screen.width}x${screen.height}`].type !== "tft") return monoItemBox(screen, item, data);
   const { type, x, y } = item;
   const box = (left, width, height) => ({ left, top: y, right: left + width, bottom: y + height });
   if (isHidden(item, data)) return null;
@@ -172,9 +164,6 @@ function wifiIcon(rssi) {
   if (strength < 80) return [ICONS.iconWiFiMed, COLORS.yellow];
   return [ICONS.iconWiFiLow, COLORS.blue];
 }
-
-// Part of width that is on the left of x
-const beforeX = ({ align }, width) => (align === "right" ? width : align === "center" ? Math.floor(width / 2) : 0);
 
 const voltageText = ({ voltage }) => ` ${voltage.toFixed(1)}V `;
 const textWidth = (font, text) => font.leftMargin(text) + font.textWidth(text);

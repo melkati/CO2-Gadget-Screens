@@ -3,6 +3,7 @@
 // The file that the editor changes. It works with the object of the JSON file and not with the result
 // of parseScreen(), so what the editor does not know is kept. No function changes its arguments.
 
+import { DISPLAYS, defaultBackground } from "./displays.js";
 import { FORMAT_VERSION, FormatError, MAX_FILE_SIZE, MAX_ITEMS, SIZES, byteLength, inspectScreen } from "./format.js";
 import { ITEM_TYPES, findField, isObject, itemFields } from "./item-types.js";
 
@@ -11,8 +12,11 @@ const POSITIONS = ["x", "y", "x2", "y2"];
 
 export const screenSize = (json) => ({ width: json.size[0], height: json.size[1] });
 
+export const displayType = (json) => DISPLAYS[json.size.join("x")].type;
+
 export function blankScreen(size) {
-  return { format: FORMAT_VERSION, id: "my-screen", name: "My screen", author: "", license: "CC-BY-4.0", display: "tft", size: size.split("x").map(Number), background: "black", items: [] };
+  const { type } = DISPLAYS[size];
+  return { format: FORMAT_VERSION, id: "my-screen", name: "My screen", author: "", license: "CC-BY-4.0", display: type, size: size.split("x").map(Number), background: defaultBackground(type), items: [] };
 }
 
 // Text of a file to its object. It can have mistakes, if the editor can show and correct them
@@ -65,8 +69,17 @@ export function setProperty(object, name, value, fallback) {
 
 const withItems = (json, items) => ({ ...json, items });
 
+// Another type of display has other colors: they go back to the automatic ones
+export function setSize(json, size) {
+  const { type } = DISPLAYS[size];
+  const changed = { ...json, display: type, size: size.split("x").map(Number) };
+  if (type === displayType(json)) return changed;
+  delete changed.background;
+  return withItems(changed, json.items.map((item) => (isObject(item) ? setProperty(item, "color") : item)));
+}
+
 export function setItemProperty(json, index, name, value) {
-  const fallback = findField(json.items[index], name)?.default;
+  const fallback = findField(json.items[index], name, displayType(json))?.default;
   return withItems(json, json.items.map((item, position) => (position === index ? setProperty(item, name, value, fallback) : item)));
 }
 
@@ -115,7 +128,7 @@ export function reorderItems(json, selection, step) {
 export function moveItems(json, selection, dx, dy) {
   const screen = screenSize(json);
   const steps = { x: dx, y: dy };
-  const positions = selection.flatMap((index) => itemFields(json.items[index]).filter(({ name }) => POSITIONS.includes(name) && Number.isInteger(json.items[index][name])).map((field) => ({ index, field })));
+  const positions = selection.flatMap((index) => itemFields(json.items[index], displayType(json)).filter(({ name }) => POSITIONS.includes(name) && Number.isInteger(json.items[index][name])).map((field) => ({ index, field })));
   for (const { index, field } of positions) {
     const item = json.items[index];
     const axis = field.name[0];
@@ -133,12 +146,12 @@ export function dragHandle(json, index, handle, x, y) {
   const screen = screenSize(json);
   let item = { ...json.items[index] };
   [x, y].forEach((point, axis) => {
-    const field = findField(item, handle[axis]);
+    const field = findField(item, handle[axis], displayType(json));
     const isLength = !POSITIONS.includes(field.name);
     const value = isLength ? point - item["xy"[axis]] : point;
     item[field.name] = Math.max(field.min ?? 0, Math.min(field.max(item, screen), Math.round(value)));
   });
-  const radius = findField(item, "radius");
+  const radius = findField(item, "radius", displayType(json));
   if (radius && item.radius) item = setProperty(item, "radius", Math.min(item.radius, radius.max(item)), 0);
   return withItems(json, json.items.map((other, position) => (position === index ? item : other)));
 }
@@ -157,7 +170,7 @@ export function alignItems(json, selection, boxes, side) {
   const middle = (box) => [Math.floor((box.left + box.right) / 2), Math.floor((box.top + box.bottom) / 2)];
   for (const { index, box } of placed) {
     // A text keeps its side when its value has another length
-    if (["left", "center", "right"].includes(side) && findField(json.items[index], "align")) {
+    if (["left", "center", "right"].includes(side) && findField(json.items[index], "align", displayType(json))) {
       json = setItemProperty(json, index, "align", side);
       json = setItemProperty(json, index, "x", Math.max(0, Math.min(width, side === "center" ? middle(target)[0] : target[side])));
       continue;

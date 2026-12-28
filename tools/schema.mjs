@@ -12,7 +12,7 @@ const TYPES = {
   integer: Number.isInteger,
   boolean: (value) => typeof value === "boolean",
 };
-const NOTES = ["$schema", "$id", "title", "description", "default", "definitions", "then"];
+const NOTES = ["$schema", "$id", "title", "description", "default", "definitions", "then", "else"];
 
 // Returns the list of mistakes, empty if the value is valid
 export function checkSchema(schema, value, root = schema, path = "") {
@@ -36,7 +36,7 @@ export function checkSchema(schema, value, root = schema, path = "") {
     // These give the mistakes of the schemas inside them
     $ref: (reference) => check(reference.replace("#/", "").split("/").reduce((inner, name) => inner[name], root)),
     allOf: (list) => list.flatMap((inner) => check(inner)),
-    if: (condition) => (isValid(condition) && schema.then ? check(schema.then) : []),
+    if: (condition) => check((isValid(condition) ? schema.then : schema.else) ?? {}),
     items: (inner) => (Array.isArray(value) ? value.flatMap((item, index) => check(inner, item, `${path}/${index}`)) : []),
     properties: (list) =>
       isObject(value) ? Object.keys(list).filter((name) => Object.hasOwn(value, name)).flatMap((name) => check(list[name], value[name], `${path}/${name}`)) : [],

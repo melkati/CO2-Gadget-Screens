@@ -77,7 +77,7 @@ test("the choices of the editor are valid, with the default values of the format
   for (const type of TYPES) {
     const { json } = addItem(blankScreen("320x170"), type);
     const [item] = json.items;
-    for (const field of itemFields(item)) {
+    for (const field of itemFields(item, "tft")) {
       if (field.default !== undefined && field.default !== "") {
         const explicit = { ...item, [field.name]: field.default };
         const implicit = Object.fromEntries(Object.entries(item).filter(([name]) => name !== field.name));

@@ -7,6 +7,8 @@ import { CASES } from "./cases.js";
 import { itemBox } from "./render.js";
 
 const isText = ({ type }) => ["value", "units", "text"].includes(type);
+// With what a value drawn inverted paints around it
+const painted = ({ left, top, right, bottom, margin = 0 }) => ({ left: left - margin, top: top - margin, right: right + margin, bottom: bottom + margin });
 const touch = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 const contains = (a, b) => a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom;
 
@@ -28,7 +30,7 @@ export function checkLayout(screen) {
       if (!contains({ left: 0, top: 0, right: screen.width, bottom: screen.height }, box)) add(index);
       screen.items.forEach((other, otherIndex) => {
         const otherBox = boxes[otherIndex];
-        if (!otherBox || otherIndex === index || !touch(box, otherBox)) return;
+        if (!otherBox || otherIndex === index || !touch(painted(box), painted(otherBox))) return;
         if (isText(other) && otherIndex < index) return; // Already found from the other item
         if (other.type === "rect") {
           const inside = { left: otherBox.left + 1, top: otherBox.top + 1, right: otherBox.right - 1, bottom: otherBox.bottom - 1 };
