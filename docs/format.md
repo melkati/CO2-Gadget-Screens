@@ -1,6 +1,6 @@
 # Format of the screens
 
-The files of `screens/` use format 1 of the firmware. Its reference is [`docs/screens.md`](https://github.com/melkati/CO2-Gadget/blob/development/docs/screens.md) in the `development` branch of CO2-Gadget, not published in a stable version yet ([issue 335](https://github.com/melkati/CO2-Gadget/issues/335)). This repository follows its commit `2ed3f76`.
+The files of `screens/` use format 1 of the firmware. Its reference is [`docs/screens.md`](https://github.com/melkati/CO2-Gadget/blob/development/docs/screens.md) in the `development` branch of CO2-Gadget, not published in a stable version yet ([issue 335](https://github.com/melkati/CO2-Gadget/issues/335)). This repository follows its commit `1b5106c`.
 
 | File | Source |
 |---|---|

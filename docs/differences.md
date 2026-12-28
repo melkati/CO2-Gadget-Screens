@@ -1,6 +1,6 @@
 # Differences with the device
 
-Reference: `CO2_Gadget_TFT.h` in CO2-Gadget `2ed3f76` (branch `development`) and TFT_eSPI 2.5.43.
+Reference: `CO2_Gadget_TFT.h` in CO2-Gadget `1b5106c` (branch `development`) and TFT_eSPI 2.5.43.
 
 ## What has been checked
 
