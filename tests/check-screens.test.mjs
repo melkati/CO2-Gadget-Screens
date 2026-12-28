@@ -17,7 +17,7 @@ const messages = (files, level = "error") => check(files).filter((mistake) => mi
 test("the screens of the gallery have no errors, and its own designs no warnings", () => {
   const found = checkFiles(readScreens());
   assert.deepEqual(found.filter(({ level }) => level === "error"), []);
-  const fromFirmware = ["main", "climate", "particles", "summary", "co2-tile", "room"];
+  const fromFirmware = ["main", "climate", "particles", "summary", "chart", "co2-tile", "room"];
   assert.deepEqual(found.filter(({ path }) => !fromFirmware.includes(path.split("/")[0])), []);
 });
 

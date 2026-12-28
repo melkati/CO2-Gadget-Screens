@@ -9,7 +9,7 @@ import { DISPLAYS } from "../src/displays.js";
 import { parseScreen } from "../src/format.js";
 
 const folder = new URL("../screens/", import.meta.url);
-const BUILT_IN = ["main", "climate", "particles", "summary"]; // Included in the firmware, listed first
+const BUILT_IN = ["main", "climate", "particles", "summary", "chart"]; // Included in the firmware, listed first
 
 export function buildIndex() {
   const ids = readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);

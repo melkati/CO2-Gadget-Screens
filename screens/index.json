@@ -62,6 +62,21 @@
       }
     },
     {
+      "id": "chart",
+      "format": 1,
+      "name": "Chart",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "CO2 of the last 24 hours, with the lowest and the highest values",
+      "display": "tft",
+      "builtIn": true,
+      "files": {
+        "240x135": "chart/240x135.json",
+        "320x170": "chart/320x170.json",
+        "320x240": "chart/320x240.json"
+      }
+    },
+    {
       "id": "classroom",
       "format": 1,
       "name": "Classroom",
