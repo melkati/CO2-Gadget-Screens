@@ -2,7 +2,7 @@
 
 Reference: `CO2_Gadget_TFT.h` in CO2-Gadget `2ed3f76` (branch `development`) and TFT_eSPI 2.5.43.
 
-E-ink and OLED displays: `CO2_Gadget_ScreenMono.h`, `CO2_Gadget_EINK.h` and `CO2_Gadget_OLED.h` in `58b5ce5` (branch `feat/screens-oled`), Adafruit GFX 1.12 and U8g2 2.36.18.
+E-ink and OLED displays: `CO2_Gadget_ScreenMono.h`, `CO2_Gadget_EINK.h` and `CO2_Gadget_OLED.h` in `daea553` (branch `feat/screens-oled`), Adafruit GFX 1.12 and U8g2 2.36.18.
 
 ## What has been checked
 
