@@ -2,9 +2,11 @@
 //
 // Texts and colors of each measurement, as in CO2_Gadget_Measurements.h and CO2_Gadget_TFT.h.
 //
-// In the data, null means that there is no valid reading and undefined that there is no sensor.
+// In the data, null means that there is no valid reading and undefined that there is no sensor. history is
+// explained in history.js.
 
 import { COLORS } from "./colors.js";
+import { sampleHistory } from "./history.js";
 
 export const SAMPLE_DATA = {
   co2: 642,
@@ -18,6 +20,7 @@ export const SAMPLE_DATA = {
   co2OrangeRange: 700,
   co2RedRange: 1000,
   battery: { level: 85, voltage: 4.0, externalPower: false, showVoltage: false },
+  history: { co2: sampleHistory(642, 430, 1180), pm25: sampleHistory(8, 3, 31) },
   status: { ble: true, bthome: false, wifiRSSI: -55, mqtt: true, espNow: false },
 };
 

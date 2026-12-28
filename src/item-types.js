@@ -14,6 +14,7 @@
 //
 // handles are the points that can be dragged to change the size: the properties for its x and its y
 
+import { HISTORY_SOURCES, MAX_HOURS } from "./history.js";
 import { SOURCES } from "./measurements.js";
 
 const SOURCE_NAMES = { co2: "CO₂", temperature: "Temperature", humidity: "Humidity", pm1: "PM1", pm25: "PM2.5", pm4: "PM4", pm10: "PM10" };
@@ -29,6 +30,10 @@ const align = { name: "align", label: "X is its", kind: "choice", default: "left
 const font = { name: "font", label: "Font", kind: "choice", default: "small", choices: { small: "Small", big: "Big, only digits", mini: "Mini, only “ppm”" } };
 const flag = (name, label, when) => ({ name, label, kind: "flag", default: false, when });
 
+const hasHistory = ({ source }) => HISTORY_SOURCES.includes(source);
+const hours = { name: "hours", label: "Hours at most", kind: "integer", min: 1, max: () => MAX_HOURS, default: MAX_HOURS };
+const STAT_NAMES = { "": "Current value", min: "Lowest value", max: "Highest value", average: "Average", period: "Hours of the chart" };
+
 const area = [
   { ...x, max: (item, screen) => screen.width - (item.width || 1) },
   { ...y, max: (item, screen) => screen.height - (item.height || 1) },
@@ -39,11 +44,13 @@ const area = [
 export const ITEM_TYPES = {
   value: {
     name: "Value",
-    describe: (item) => `${SOURCE_NAMES[item.source] ?? "?"} value`,
+    describe: (item) => `${SOURCE_NAMES[item.source] ?? "?"} ${Object.hasOwn(STAT_NAMES, item.stat ?? "") && item.stat ? STAT_NAMES[item.stat].toLowerCase() : "value"}`,
     start: { source: "co2", align: "center" },
     size: [0, 21],
     fields: [
       source,
+      { name: "stat", label: "What it shows", kind: "choice", default: "", choices: STAT_NAMES, when: hasHistory },
+      { ...hours, when: ({ stat }) => Boolean(stat) },
       font,
       { name: "label", label: "Text before it", kind: "text", default: "", when: ({ font }) => font !== "big" },
       flag("units", "With units", ({ font }) => font !== "big"),
@@ -88,6 +95,14 @@ export const ITEM_TYPES = {
       flag("fill", "Filled"),
       color, onlyWith,
     ],
+    handles: [["width", "height"]],
+  },
+  chart: {
+    name: "Chart",
+    describe: (item) => `${SOURCE_NAMES[item.source] ?? "?"} chart`,
+    start: { source: "co2", width: 120, height: 50, fill: true },
+    size: [120, 50],
+    fields: [{ ...source, choices: names(HISTORY_SOURCES) }, ...area, hours, flag("fill", "Filled"), autoColor],
     handles: [["width", "height"]],
   },
   icons: { name: "Status icons", size: [120, 22], fields: [x, y] },

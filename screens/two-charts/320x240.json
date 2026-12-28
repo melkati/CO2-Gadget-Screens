@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "two-charts",
+  "name": "CO2 and PM2.5",
+  "description": "Charts of the CO2 and PM2.5, with their highest values. Needs a particle sensor",
+  "author": "CO2 Gadget",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [320, 240],
+  "background": "black",
+  "items": [
+    { "type": "value", "source": "co2", "x": 2, "y": 1, "label": "CO2 " },
+    { "type": "value", "source": "co2", "stat": "max", "x": 318, "y": 1, "label": "Max ", "align": "right" },
+    { "type": "chart", "source": "co2", "x": 0, "y": 23, "width": 320, "height": 95 },
+    { "type": "value", "source": "pm25", "x": 2, "y": 121, "label": "PM2.5 " },
+    { "type": "value", "source": "pm25", "stat": "max", "x": 318, "y": 121, "label": "Max ", "align": "right" },
+    { "type": "chart", "source": "pm25", "x": 0, "y": 143, "width": 320, "height": 95 }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "co2-trend",
+  "name": "CO2 trend",
+  "description": "Big CO2, with a chart of the last hours",
+  "author": "CO2 Gadget",
+  "license": "GPL-3.0-or-later",
+  "display": "tft",
+  "size": [240, 135],
+  "background": "black",
+  "items": [
+    { "type": "value", "source": "co2", "x": 198, "y": 2, "font": "big", "align": "right" },
+    { "type": "units", "source": "co2", "x": 201, "y": 57, "font": "mini" },
+    { "type": "chart", "source": "co2", "x": 0, "y": 79, "width": 240, "height": 56, "fill": true }
+  ]
+}

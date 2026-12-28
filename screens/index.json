@@ -90,6 +90,21 @@
       }
     },
     {
+      "id": "co2-trend",
+      "format": 1,
+      "name": "CO2 trend",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "Big CO2, with a chart of the last hours",
+      "display": "tft",
+      "builtIn": false,
+      "files": {
+        "240x135": "co2-trend/240x135.json",
+        "320x170": "co2-trend/320x170.json",
+        "320x240": "co2-trend/320x240.json"
+      }
+    },
+    {
       "id": "co2-wall",
       "format": 1,
       "name": "CO2 wall",
@@ -190,6 +205,21 @@
       "builtIn": false,
       "files": {
         "240x135": "room/240x135.json"
+      }
+    },
+    {
+      "id": "two-charts",
+      "format": 1,
+      "name": "CO2 and PM2.5",
+      "author": "CO2 Gadget",
+      "license": "GPL-3.0-or-later",
+      "description": "Charts of the CO2 and PM2.5, with their highest values. Needs a particle sensor",
+      "display": "tft",
+      "builtIn": false,
+      "files": {
+        "240x135": "two-charts/240x135.json",
+        "320x170": "two-charts/320x170.json",
+        "320x240": "two-charts/320x240.json"
       }
     }
   ]

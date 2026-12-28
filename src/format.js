@@ -11,6 +11,7 @@
 // parseScreen() stops at the first mistake, as the device. inspectScreen() finds all of them, for the editor.
 
 import { COLORS, parseHexColor } from "./colors.js";
+import { HISTORY_SOURCES, MAX_HOURS, STATS } from "./history.js";
 import { SOURCES } from "./measurements.js";
 
 export const FORMAT_VERSION = 1;
@@ -21,7 +22,7 @@ const MAX_TEXT = 32; // Bytes of each text or label
 export const MAX_TEXTS = 256; // Bytes of all of them together, with one more for each one
 
 export const SIZES = ["240x135", "320x170", "320x240"];
-export const TYPES = ["icons", "battery", "batteryVoltage", "value", "units", "text", "line", "rect"];
+export const TYPES = ["icons", "battery", "batteryVoltage", "value", "units", "text", "line", "rect", "chart"];
 export const FONTS = ["small", "big", "mini"];
 export const ALIGNMENTS = ["left", "center", "right"];
 export const COLOR_NAMES = ["black", "white", "lightgrey", "darkgrey", "red", "orange", "yellow", "green", "cyan", "skyblue", "blue", "magenta"];
@@ -119,7 +120,7 @@ function readItem(fields, width, height, texts) {
   const type = fields.choice("type", TYPES);
   const x = fields.integer("x", 0, width);
   const y = fields.integer("y", 0, height - 1);
-  const isMeasurement = type === "value" || type === "units";
+  const isMeasurement = ["value", "units", "chart"].includes(type);
   const source = fields.choice("source", SOURCES, isMeasurement ? undefined : null);
   const font = fields.choice("font", FONTS, "small");
   const align = fields.choice("align", ALIGNMENTS, "left");
@@ -128,8 +129,14 @@ function readItem(fields, width, height, texts) {
   const item = { type, x, y, source, font, align, color };
 
   if (type === "text") item.text = readText(fields, "text", undefined, texts);
+  if (type === "value") item.label = readText(fields, "label", null, texts);
+  const stat = type === "value" ? fields.choice("stat", STATS, null) : null;
+  if (stat || type === "chart") {
+    if (stat) item.stat = stat;
+    item.hours = fields.integer("hours", 1, MAX_HOURS, MAX_HOURS);
+    fields.check("source", HISTORY_SOURCES.includes(source), `must be one of: ${HISTORY_SOURCES.join(", ")}, the ones with history`);
+  }
   if (type === "value") {
-    item.label = readText(fields, "label", null, texts);
     item.units = fields.flag("units");
     item.icon = fields.flag("icon");
     fields.check("icon", !item.icon || WITH_ICON.includes(source), `is only for ${WITH_ICON.join(" and ")}`);
@@ -138,11 +145,11 @@ function readItem(fields, width, height, texts) {
     item.x2 = fields.integer("x2", 0, width - 1);
     item.y2 = fields.integer("y2", 0, height - 1);
   }
-  if (type === "rect") {
+  if (type === "rect" || type === "chart") {
     item.width = fields.integer("width", 1, width - x);
     item.height = fields.integer("height", 1, height - y);
     item.fill = fields.flag("fill");
-    item.radius = fields.integer("radius", 0, Math.floor(Math.min(item.width, item.height) / 2), 0);
+    if (type === "rect") item.radius = fields.integer("radius", 0, Math.floor(Math.min(item.width, item.height) / 2), 0);
   }
   fields.check("font", hasCharacters(item), `"${font}" does not have the characters of this item`);
   item.label ??= "";

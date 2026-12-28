@@ -6,6 +6,7 @@
 
 import { COLORS } from "./colors.js";
 import { DISPLAYS } from "./displays.js";
+import { historyChart, historyStat } from "./history.js";
 import { ICONS } from "./generated/icons.js";
 import { SAMPLE_DATA, batteryVoltageColor, measurementColor, measurementText, unitsText } from "./measurements.js";
 import { loadFont } from "./smooth-font.js";
@@ -40,7 +41,14 @@ export function paintScreen(canvas, screen, { data = SAMPLE_DATA, scale = 1 } = 
 
 // Without the sensor of its source, nothing of the item is drawn
 const isHidden = ({ source }, data) => source !== null && data[source] === undefined;
-const itemColor = ({ color, source }, data) => color ?? measurementColor(source, data);
+
+function itemColor({ color, source, stat, hours }, data) {
+  if (color !== null) return color;
+  if (!stat) return measurementColor(source, data);
+  return stat === "period" ? COLORS.white : historyColor(source, historyStat(source, stat, hours, data), data);
+}
+
+const historyColor = (source, value, data) => measurementColor(source, { ...data, [source]: value });
 
 // Color of the last filled rectangle before the item that contains its x, y, or the one of the screen.
 // The column after the rectangle also counts, for the texts aligned to its right end
@@ -56,7 +64,9 @@ function itemBackground({ items, background }, index, data) {
 function itemText(item, data) {
   if (item.type === "text") return item.text;
   if (item.type === "units") return unitsText(item.source, data);
-  return item.label + (measurementText(item.source, data) || "--") + (item.units ? unitsText(item.source, data) : "");
+  const value = item.stat ? String(historyStat(item.source, item.stat, item.hours, data) ?? "") : measurementText(item.source, data);
+  const units = item.stat === "period" ? " h" : unitsText(item.source, data);
+  return item.label + (value || "--") + (item.units ? units : "");
 }
 
 // Place that an item takes with some data: { left, top, right, bottom }, or null if it is not drawn.
@@ -68,7 +78,7 @@ export function itemBox(screen, item, data) {
   if (type === "icons") return data.status ? box(x, 120, 22) : null;
   if (type === "battery") return data.battery ? box(x, 34, 20) : null;
   if (type === "line") return { left: Math.min(x, item.x2), top: Math.min(y, item.y2), right: Math.max(x, item.x2) + 1, bottom: Math.max(y, item.y2) + 1 };
-  if (type === "rect") return box(x, item.width, item.height);
+  if (type === "rect" || type === "chart") return box(x, item.width, item.height);
   const display = DISPLAYS[`${screen.width}x${screen.height}`];
   const font = loadFont(display.fonts[type === "batteryVoltage" ? "small" : item.font]);
   if (type === "batteryVoltage") return data.battery?.showVoltage ? box(x, font.textWidth(voltageText(data.battery)), font.height) : null;
@@ -133,6 +143,20 @@ const DRAW = {
 
   line({ surface, color }, { x, y, x2, y2 }) {
     surface.drawLine(x, y, x2, y2, color);
+  },
+
+  // drawChart(). In format.js, null is the automatic color: the one of the value of each column
+  chart({ surface, data, background }, item) {
+    const { x, y, width, height } = item;
+    const { columns, limits } = historyChart(item, data);
+    surface.fillRect(x, y, width, height, background);
+    columns.forEach(({ value, first, end }, column) => {
+      if (end > first) surface.fillRect(x + column, y + height - end, 1, end - first, item.color ?? historyColor(item.source, value, data));
+      if (column % 4) return;
+      for (const row of limits) {
+        if (row < first || row >= end) surface.pixel(x + column, y + height - 1 - row, COLORS.darkgrey);
+      }
+    });
   },
 
   rect({ surface, color }, { x, y, width, height, radius, fill }) {
