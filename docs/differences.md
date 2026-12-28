@@ -1,6 +1,6 @@
 # Differences with the device
 
-Reference: `CO2_Gadget_TFT.h` in CO2-Gadget `04a1d01` (branch `feat/screen-json`, not merged yet) and TFT_eSPI 2.5.43.
+Reference: `CO2_Gadget_TFT.h` in CO2-Gadget `2ecdf5d` (branch `development`) and TFT_eSPI 2.5.43.
 
 ## What has been checked
 

@@ -1,6 +1,6 @@
 # Format of the screens
 
-The files of `screens/` use format 1 of the firmware. Its reference is `docs/screens.md` in CO2-Gadget, which for now is only in the branch `feat/screen-json` ([issue 335](https://github.com/melkati/CO2-Gadget/issues/335)), not merged yet. This repository follows its commit `04a1d01`.
+The files of `screens/` use format 1 of the firmware. Its reference is [`docs/screens.md`](https://github.com/melkati/CO2-Gadget/blob/development/docs/screens.md) in the `development` branch of CO2-Gadget, not published in a stable version yet ([issue 335](https://github.com/melkati/CO2-Gadget/issues/335)). This repository follows its commit `2ecdf5d`.
 
 | File | Source |
 |---|---|
@@ -29,8 +29,8 @@ Each file says its version in `format`, and `index.json` repeats it, so that a d
 - An old firmware rejects a `format` that it does not know. It ignores the properties that it does not know, and rejects unknown types, sources, fonts and colors. So whatever an old firmware cannot ignore without spoiling the screen needs a new version.
 - A screen uses the lowest format that can draw it, so that it works in more devices. A screen that is already in the gallery does not change to a newer one: it is shared as another screen, with its own `id`.
 
-## When the firmware is merged
+## When the firmware is published
 
-1. Compare the schema, the examples and `parseScreenFile()` with the merged ones, and update the commit above.
+1. Compare the schema, the examples and `parseScreenFile()` with the published ones, and update the commit above.
 2. Check that the page of the device does what [the Install button](install.md) needs.
 3. When that firmware is published, take the notice out of `index.html`, and `canInstall` out of `src/gallery.js`.
