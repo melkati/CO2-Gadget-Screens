@@ -115,6 +115,7 @@ function createCard(screen) {
     button.addEventListener("click", () => show(size));
     return button;
   });
+  find(".edit").setAttribute("aria-label", `Edit a copy of ${screen.name}`);
   find(".sizes").append(...buttons);
   find(".install").hidden = !canInstall;
   find(".install").setAttribute("aria-label", `Install ${screen.name}`);
@@ -125,6 +126,7 @@ function createCard(screen) {
     const path = screen.files[size];
     buttons.forEach((button, index) => button.setAttribute("aria-pressed", sizes[index] === size));
     canvas.setAttribute("aria-label", `Preview of ${screen.name} at ${DISPLAYS[size].name}`);
+    find(".edit").href = `./editor.html?${new URLSearchParams({ screen: screen.id, size })}`;
     download.href = new URL(`../screens/${path}`, import.meta.url).href;
     download.download = `${screen.id}-${size}.json`;
     download.textContent = `Download JSON for ${DISPLAYS[size].name}`;

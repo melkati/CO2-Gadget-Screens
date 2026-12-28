@@ -107,7 +107,7 @@ const DRAW = {
   // showBatteryVoltage(). Hidden by default in the preferences of the device
   batteryVoltage({ surface, data: { battery }, background, font }, item) {
     if (!battery?.showVoltage || battery.voltage < 1) return;
-    drawText(surface, font("small"), voltageText(battery), item.x, item.y, batteryVoltageColor(battery), background);
+    drawText({ surface, font, background, color: batteryVoltageColor(battery) }, { x: item.x, y: item.y, font: "small" }, voltageText(battery));
   },
 
   // drawStatusIconStrip(). Each icon has its own place, and it is empty when that function is off

@@ -8,15 +8,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { DISPLAYS } from "../src/displays.js";
 import { parseScreen } from "../src/format.js";
-import { itemBox } from "../src/render.js";
+import { checkLayout, describeLayout } from "../src/layout.js";
+import { LICENSES } from "../src/licenses.js";
 import { buildIndex } from "./build-index.mjs";
-import { CASES } from "./cases.mjs";
 import { checkSchema } from "./schema.mjs";
 
 const root = new URL("../", import.meta.url);
 const schema = JSON.parse(readFileSync(new URL("docs/screen-v1.schema.json", root), "utf8"));
 const SAME_IN_ALL_SIZES = ["name", "author", "license", "description"];
-export const LICENSES = ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "GPL-3.0-or-later"];
 
 // files: { "<id>/<size>.json": Buffer }. Returns a list of { path, level, message }
 export function checkFiles(files) {
@@ -58,40 +57,9 @@ export function checkFiles(files) {
       if (names.has(name)) error(`name is already used by ${names.get(name)}`);
       else names.set(name, path);
     }
-    checkLayout(screen).forEach((message) => add("warning", path, message));
+    checkLayout(screen).forEach((mistake) => add("warning", path, describeLayout(mistake)));
   }
   return found;
-}
-
-const isText = ({ type }) => ["value", "units", "text"].includes(type);
-const touch = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-const contains = (a, b) => a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom;
-
-// Texts that do not fit in the display or in their place, with any of the readings
-function checkLayout(screen) {
-  const messages = new Map();
-  for (const [name, data] of Object.entries(CASES)) {
-    const all = screen.items.map((item) => itemBox(screen, item, data));
-    // Without the ones that a later rectangle hides, which is a way to show a text only without a sensor
-    const boxes = all.map((box, index) => (box && screen.items.some((item, later) => later > index && item.type === "rect" && item.fill && all[later] && contains(all[later], box)) ? null : box));
-    const add = (message) => messages.has(message) || messages.set(message, name);
-    screen.items.forEach((item, index) => {
-      const box = boxes[index];
-      if (!box || !isText(item)) return;
-      if (!contains({ left: 0, top: 0, right: screen.width, bottom: screen.height }, box)) add(`Item ${index + 1} goes outside the display`);
-      screen.items.forEach((other, otherIndex) => {
-        const otherBox = boxes[otherIndex];
-        if (!otherBox || otherIndex === index || !touch(box, otherBox)) return;
-        if (isText(other) && otherIndex < index) return; // Already found from the other item
-        if (other.type === "rect") {
-          const inside = { left: otherBox.left + 1, top: otherBox.top + 1, right: otherBox.right - 1, bottom: otherBox.bottom - 1 };
-          if (otherIndex < index && contains(other.fill ? otherBox : inside, box)) return;
-        }
-        add(`Items ${Math.min(index, otherIndex) + 1} and ${Math.max(index, otherIndex) + 1} overlap`);
-      });
-    });
-  }
-  return Array.from(messages, ([message, name]) => `${message} (readings: ${name})`);
 }
 
 export function readScreens(folder = new URL("screens/", root)) {

@@ -189,3 +189,11 @@ test("texts and colors follow the firmware", () => {
   assert.equal(blend(0, 0xffff, 0x1234), 0x1234);
   assert.equal(blend(128, 0x0000, 0xffff), 0x7bef);
 });
+
+test("the battery voltage is drawn when it is on", () => {
+  const item = { type: "batteryVoltage", x: 20, y: 30 };
+  const battery = { ...SAMPLE_DATA.battery, showVoltage: true };
+  assert.ok(pixels([item]).pixels.every((pixel) => pixel === COLORS.black));
+  assert.ok(pixels([item], { battery }).pixels.includes(COLORS.green));
+  assert.ok(pixels([item], { battery: { ...battery, voltage: 3.5 } }).pixels.includes(COLORS.red));
+});

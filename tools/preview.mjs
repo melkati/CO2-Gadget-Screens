@@ -11,7 +11,7 @@ import { parseScreen } from "../src/format.js";
 import { renderScreen } from "../src/render.js";
 import { loadFont } from "../src/smooth-font.js";
 import { Surface } from "../src/surface.js";
-import { CASES } from "./cases.mjs";
+import { CASES } from "../src/cases.js";
 import { readScreens } from "./check-screens.mjs";
 import { encodePNG } from "./png.mjs";
 

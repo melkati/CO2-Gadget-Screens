@@ -72,6 +72,7 @@ body {
   padding: 0 20px;
 }
 .nav-brand { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
+.nav-content nav { margin-left: auto; font-size: 0.9rem; }
 .theme-button {
   display: grid;
   place-items: center;
@@ -91,6 +92,7 @@ body {
 main { max-width: 1160px; margin: 0 auto; padding: 32px 20px 64px; }
 h1 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; }
 .intro { max-width: 65ch; margin: 0 0 16px; color: var(--text-2); }
+.intro .link { padding: 0; }
 .notice { max-width: 75ch; margin: 0 0 24px; padding: 10px 14px; border-radius: var(--r-md); background: var(--notice); font-size: 0.9rem; }
 
 /* Filter */
@@ -146,6 +148,7 @@ dt { min-width: 56px; color: var(--text-2); }
 dd { margin: 0; overflow-wrap: anywhere; }
 .error { margin: 0 0 16px; color: var(--bad); font-size: 0.85rem; }
 .actions { display: grid; gap: 8px; margin-top: auto; }
+.actions .edit { justify-self: center; font-size: 0.9rem; }
 .install, .download, .primary, .secondary {
   padding: 10px 16px;
   border: 1px solid transparent;

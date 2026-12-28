@@ -2,7 +2,7 @@
 
 1. Choose an `id` that no other folder of `screens/` has: 1 to 16 lowercase letters, digits and hyphens.
 2. Create `screens/<id>/<size>.json`. The size is `240x135`, `320x170` or `320x240`. One is enough, and all three are better. `name`, `author`, `license` and `description` must be the same in all of them.
-3. Write it with [format 1](docs/format.md). Starting from the file of another screen is the easiest way, if its license allows it.
+3. Write it with [format 1](docs/format.md). The easiest way is the [editor](https://co2gadget-screens.emariete.com/editor.html), empty or with a copy of another screen, if its license allows it.
 4. Look at it with long values, and without readings or sensors:
 
    ```bash

@@ -14,6 +14,8 @@ The page is static, without a build step or dependencies. It needs a web server,
 node tools/serve.mjs
 ```
 
+The [editor](docs/editor.md) is in `editor.html`: it makes a screen, or changes one of the gallery, and saves its file.
+
 `?size=240x135`, `?size=320x170` and `?size=320x240` open it with the screens of that display.
 
 ## Contents
@@ -21,17 +23,21 @@ node tools/serve.mjs
 | Path | What it is |
 |---|---|
 | `index.html`, `style.css`, `src/gallery.js`, `src/theme.js` | The page |
+| `editor.html`, `editor.css`, `src/editor.js` | The page of the [editor](docs/editor.md) |
+| `src/document.js` | What the editor does with a file: open, change, save, undo |
+| `src/item-types.js` | Types of items and their properties, for the editor |
 | `src/device.js` | Address of the user's device, for the [Install button](docs/install.md) |
-| `src/format.js` | Reads the JSON files. The only module that depends on the format |
+| `src/format.js` | Reads the JSON files. The only module that decides what is valid |
 | `src/render.js` | Draws a screen. `renderScreen()` returns the pixels and `paintScreen()` draws them on a canvas |
 | `src/smooth-font.js`, `src/surface.js`, `src/colors.js` | The functions of TFT_eSPI that the firmware uses |
 | `src/measurements.js`, `src/displays.js` | Texts, colors and thresholds of the measurements, sample data, and the supported displays |
+| `src/cases.js`, `src/layout.js` | Readings to try a screen with, and the texts that overlap or do not fit with them |
 | `docs/screen-v1.schema.json`, `tools/schema.mjs` | Schema of the firmware, and a small validator for the tests |
 | `src/generated/` | Fonts and icons of the firmware. Do not edit |
 | `screens/<id>/<size>.json` | The screens. `screens/index.json` lists them |
 | `tools/check-screens.mjs` | Checks the files of `screens/`. `.github/workflows/check-screens.yml` runs it in each pull request |
 | `tools/preview.mjs` | Saves images of the screens with normal and extreme readings |
-| `docs/` | [Format](docs/format.md), [Install button](docs/install.md) and [differences with the device](docs/differences.md) |
+| `docs/` | [Format](docs/format.md), [Install button](docs/install.md), [editor](docs/editor.md) and [differences with the device](docs/differences.md) |
 
 To draw a screen from other code:
 

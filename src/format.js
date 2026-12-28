@@ -7,28 +7,31 @@
 // Result of parseScreen():
 //   { format, id, name, author, license, description, display, width, height, background, items }
 // Each item has type, x, y and what that type needs. Colors are RGB565, or null for automatic.
+//
+// parseScreen() stops at the first mistake, as the device. inspectScreen() finds all of them, for the editor.
 
 import { COLORS, parseHexColor } from "./colors.js";
 import { SOURCES } from "./measurements.js";
 
-const FORMAT_VERSION = 1;
-const MAX_FILE_SIZE = 4096; // Bytes
+export const FORMAT_VERSION = 1;
+export const MAX_FILE_SIZE = 4096; // Bytes
 const MAX_NESTING = 3;
-const MAX_ITEMS = 32;
+export const MAX_ITEMS = 32;
 const MAX_TEXT = 32; // Bytes of each text or label
-const MAX_TEXTS = 256; // Bytes of all of them together, with one more for each one
+export const MAX_TEXTS = 256; // Bytes of all of them together, with one more for each one
 
-const SIZES = ["240x135", "320x170", "320x240"];
-const TYPES = ["icons", "battery", "batteryVoltage", "value", "units", "text", "line", "rect"];
-const FONTS = ["small", "big", "mini"];
-const ALIGNMENTS = ["left", "center", "right"];
-const COLOR_NAMES = ["black", "white", "lightgrey", "darkgrey", "red", "orange", "yellow", "green", "cyan", "skyblue", "blue", "magenta"];
+export const SIZES = ["240x135", "320x170", "320x240"];
+export const TYPES = ["icons", "battery", "batteryVoltage", "value", "units", "text", "line", "rect"];
+export const FONTS = ["small", "big", "mini"];
+export const ALIGNMENTS = ["left", "center", "right"];
+export const COLOR_NAMES = ["black", "white", "lightgrey", "darkgrey", "red", "orange", "yellow", "green", "cyan", "skyblue", "blue", "magenta"];
 const WITH_ICON = ["temperature", "humidity"];
 
 // field is the name of the wrong property and item its position from 1, as the device says them
 export class FormatError extends Error {
   constructor(message, field, item) {
     super(`${item ? `Item ${item}: ` : ""}${message}`);
+    this.problem = message; // Without the number of the item
     this.field = field;
     this.item = item;
   }
@@ -45,25 +48,57 @@ export function parseScreen(source) {
       throw new FormatError(`Not a valid JSON file: ${error.message}`, "JSON");
     }
   }
+  return readScreen(json, (read) => read(), { size: 0 });
+}
+
+// json: the object of the file, with a size of SIZES and a list of items. Returns
+//   { screen, errors, positions, textBytes }
+// screen has only the items without mistakes, and positions says where each one is in the file, from 0
+export function inspectScreen(json) {
+  const errors = [];
+  const texts = { size: 0 };
+  const screen = readScreen(json, (read, fallback) => {
+    try {
+      return read();
+    } catch (error) {
+      if (!(error instanceof FormatError)) throw error;
+      errors.push(error);
+      return fallback;
+    }
+  }, texts);
+  const positions = screen.items.flatMap((item, index) => (item ? [index] : []));
+  screen.items = screen.items.filter(Boolean);
+  return { screen, errors, positions, textBytes: texts.size };
+}
+
+// attempt(read, fallback) decides what to do with a mistake
+function readScreen(json, attempt, texts) {
   if (!isObject(json)) throw new FormatError("The file must contain an object", "JSON");
-  if (nesting(json) > MAX_NESTING) throw new FormatError("Too many objects or lists inside others", "JSON");
+  attempt(() => {
+    if (nesting(json) > MAX_NESTING) throw new FormatError("Too many objects or lists inside others", "JSON");
+  });
 
   const top = new Fields(json);
-  top.check("format", json.format === FORMAT_VERSION, `must be ${FORMAT_VERSION}`);
-  const id = top.text("id", 16);
-  top.check("id", /^[a-z0-9-]+$/.test(id), "can only have lowercase letters, digits and hyphens");
-  const name = top.text("name", 32);
-  const author = top.text("author", 64, "");
-  const license = top.text("license", 64, "");
-  const display = top.choice("display", ["tft"]);
+  attempt(() => top.check("format", json.format === FORMAT_VERSION, `must be ${FORMAT_VERSION}`));
+  const id = attempt(() => {
+    const text = top.text("id", 16);
+    top.check("id", /^[a-z0-9-]+$/.test(text), "can only have lowercase letters, digits and hyphens");
+    return text;
+  }, "");
+  const name = attempt(() => top.text("name", 32), "");
+  const author = attempt(() => top.text("author", 64, ""), "");
+  const license = attempt(() => top.text("license", 64, ""), "");
+  const display = attempt(() => top.choice("display", ["tft"]), "tft");
   const { size, items } = json;
-  top.check("size", Array.isArray(size) && size.length === 2 && size.every(Number.isInteger) && SIZES.includes(size.join("x")), `must be one of: ${SIZES.join(", ")}`);
+  attempt(() => top.check("size", Array.isArray(size) && size.length === 2 && size.every(Number.isInteger) && SIZES.includes(size.join("x")), `must be one of: ${SIZES.join(", ")}`));
   const [width, height] = size;
-  const background = top.color("background", COLORS.black);
-  top.check("background", background !== null, 'cannot be "auto"');
-  top.check("items", Array.isArray(items) && items.length >= 1 && items.length <= MAX_ITEMS, `must be a list of 1 to ${MAX_ITEMS} items`);
+  const background = attempt(() => {
+    const color = top.color("background", COLORS.black);
+    top.check("background", color !== null, 'cannot be "auto"');
+    return color;
+  }, COLORS.black);
+  attempt(() => top.check("items", Array.isArray(items) && items.length >= 1 && items.length <= MAX_ITEMS, `must be a list of 1 to ${MAX_ITEMS} items`));
 
-  const texts = { size: 0 };
   return {
     format: json.format,
     id,
@@ -75,7 +110,7 @@ export function parseScreen(source) {
     width,
     height,
     background,
-    items: items.map((item, index) => readItem(new Fields(isObject(item) ? item : {}, index + 1), width, height, texts)),
+    items: items.map((item, index) => attempt(() => readItem(new Fields(isObject(item) ? item : {}, index + 1), width, height, texts), null)),
   };
 }
 
@@ -131,8 +166,8 @@ function readText(fields, name, fallback, texts) {
   return text;
 }
 
-const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-const byteLength = (text) => new TextEncoder().encode(text).length;
+export const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+export const byteLength = (text) => new TextEncoder().encode(text).length;
 const nesting = (value) => (typeof value === "object" && value !== null ? 1 + Object.values(value).reduce((most, inner) => Math.max(most, nesting(inner)), 0) : 0);
 
 // Properties of an object, checked. Without a fallback, the property is compulsory

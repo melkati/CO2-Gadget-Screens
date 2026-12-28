@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Editor of screens for the CO₂ Gadget</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make a screen for the display of the CO₂ Gadget, and see it as the device draws it.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <link rel="icon" href="data:,">
+  <script src="./src/theme.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./editor.css">
+  <script type="module" src="./src/editor.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-content">
+      <span class="nav-brand">Screen editor</span>
+      <nav><a class="link" href="./">Gallery</a></nav>
+      <button type="button" class="theme-button" id="themeButton" aria-label="Change between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="editor" id="editor">
+    <h1 class="visually-hidden">Screen editor</h1>
+    <noscript><p class="notice">The editor needs JavaScript.</p></noscript>
+
+    <div class="file-bar">
+      <strong id="title"></strong>
+      <button type="button" class="secondary" id="newButton">New…</button>
+      <button type="button" class="secondary" id="openButton">Open file</button>
+      <input type="file" id="fileInput" accept=".json,application/json" aria-label="Screen file" hidden>
+      <button type="button" class="primary" id="downloadButton">Download</button>
+      <p id="message" role="status"></p>
+    </div>
+
+    <section class="stage-area" aria-label="Display">
+      <div class="stage" id="stage" tabindex="0" role="group" aria-label="Display" aria-describedby="stageHelp">
+        <canvas id="canvas" aria-hidden="true"></canvas>
+        <svg id="overlay" aria-hidden="true"></svg>
+      </div>
+      <div class="tools" role="toolbar" aria-label="Tools" id="tools"></div>
+      <div class="readings">
+        <label for="readings">Readings</label>
+        <select id="readings"></select>
+        <label class="check" id="voltageLabel" hidden><input type="checkbox" id="voltage"> Battery voltage on</label>
+      </div>
+      <p class="help" id="stageHelp">Drag the items, or select one and press the arrow keys here (with Shift, 10 pixels).</p>
+    </section>
+
+    <section class="panel items-area" aria-labelledby="itemsTitle">
+      <h2 id="itemsTitle">Items</h2>
+      <p class="help">The last ones are drawn over the others.</p>
+      <ol class="items" id="items"></ol>
+      <h3>Add</h3>
+      <div class="add" id="add"></div>
+    </section>
+
+    <section class="panel fields-area" aria-labelledby="fieldsTitle">
+      <h2 id="fieldsTitle">Selected item</h2>
+      <div id="itemForm" class="fields"></div>
+    </section>
+
+    <section class="panel screen-area" aria-labelledby="screenTitle">
+      <h2 id="screenTitle">Screen</h2>
+      <div id="screenForm" class="fields"></div>
+    </section>
+
+    <section class="panel check-area" aria-labelledby="checkTitle">
+      <h2 id="checkTitle">Check</h2>
+      <p id="summary" role="status"></p>
+      <ul class="problems" id="problems"></ul>
+      <dl id="limits"></dl>
+      <h3>Use it on your device</h3>
+      <p>Download the file. In the web page of the device, open Preferences, then Open Screens, and choose it there. The firmware that reads these files is not published yet.</p>
+      <p>You can also <a href="https://github.com/melkati/CO2-Gadget-Screens/blob/main/CONTRIBUTING.md">share it in the gallery</a>.</p>
+    </section>
+  </main>
+
+  <dialog id="newDialog" class="new-dialog" aria-labelledby="newTitle">
+    <h2 id="newTitle">New screen</h2>
+    <fieldset class="filter"><legend>Display</legend><div class="options" id="newSizes"></div></fieldset>
+    <p>Start with an empty screen, or with a copy of one of the gallery.</p>
+    <p class="error" id="newError" role="alert" hidden></p>
+    <div class="designs" id="designs"></div>
+    <div class="dialog-buttons"><button type="button" class="secondary" id="newCancel">Cancel</button></div>
+  </dialog>
+
+  <dialog id="replaceDialog" aria-labelledby="replaceTitle">
+    <h2 id="replaceTitle">Replace your screen?</h2>
+    <p id="replaceText"></p>
+    <div class="dialog-buttons">
+      <button type="button" class="secondary" id="replaceCancel">Keep it</button>
+      <button type="button" class="primary" id="replaceAccept">Replace it</button>
+    </div>
+  </dialog>
+</body>
+</html>

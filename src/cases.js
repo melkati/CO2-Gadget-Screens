@@ -2,7 +2,7 @@
 //
 // Readings to try each screen with: the usual ones, the longest ones, and without readings or sensors.
 
-import { SAMPLE_DATA } from "../src/measurements.js";
+import { SAMPLE_DATA } from "./measurements.js";
 
 const NO_PARTICLES = { pm1: undefined, pm25: undefined, pm4: undefined, pm10: undefined };
 const NO_READING = { co2: null, temperature: null, humidity: null, pm1: null, pm25: null, pm4: null, pm10: null };

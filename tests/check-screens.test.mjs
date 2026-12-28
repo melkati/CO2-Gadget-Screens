@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CASES } from "../tools/cases.mjs";
+import { CASES } from "../src/cases.js";
 import { checkFiles, readScreens, report } from "../tools/check-screens.mjs";
 
 const base = {
