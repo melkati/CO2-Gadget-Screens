@@ -4,7 +4,7 @@ Gallery of screens for the TFT, e-ink and OLED displays of the [CO2 Gadget](http
 
 **<https://co2gadget-screens.emariete.com/>**
 
-**Draft.** The files use [format 1](docs/format.md) of the firmware, but the version that reads them is not published yet, so they cannot be installed on a device.
+**Draft.** The drawing of the OLED displays has not been compared with a real one ([what has been checked](docs/differences.md)). The files use [format 1](docs/format.md) of the firmware, but the version that reads them is not published yet, so they cannot be installed on a device.
 
 ## Use
 

@@ -1,8 +1,12 @@
 # Differences with the device
 
-Reference: `CO2_Gadget_TFT.h` in CO2-Gadget `1b5106c` (branch `development`) and TFT_eSPI 2.5.43.
+Reference: CO2-Gadget `4f2d70f` (branch `development`).
 
-E-ink and OLED displays: `CO2_Gadget_ScreenMono.h`, `CO2_Gadget_EINK.h` and `CO2_Gadget_OLED.h` in `daea553` (branch `feat/screens-oled`), Adafruit GFX 1.12 and U8g2 2.36.18.
+| Displays | Code of the firmware | Library |
+|---|---|---|
+| TFT | `CO2_Gadget_TFT.h` | TFT_eSPI 2.5.43 |
+| E-ink | `CO2_Gadget_ScreenMono.h`, `CO2_Gadget_EINK.h` | Adafruit GFX 1.12 |
+| OLED | `CO2_Gadget_ScreenMono.h`, `CO2_Gadget_OLED.h` | U8g2 2.36.18 |
 
 ## What has been checked
 
@@ -11,7 +15,8 @@ E-ink and OLED displays: `CO2_Gadget_ScreenMono.h`, `CO2_Gadget_EINK.h` and `CO2
 | 320x170 | Built-in screens: every pixel is the same as in the captures of a T-Display-S3 |
 | 240x135 | Built-in screens and the files of this repository: the same as in the captures of a TTGO T-Display, also with 100% of humidity and, for the files, without readings. Up to 13 isolated pixels of each capture have another red, which that display loses when it is read |
 | 320x240 | Only compared with the code. There are no captures of that display |
-| E-ink and OLED | Only compared with the code. There are no captures of those displays |
+| E-ink | Only compared with the code. The drawing has not been compared with a real display yet |
+| OLED | Only compared with the code. The drawing has not been compared with a real display, and these screens of the firmware have not been tested on one either |
 
 The captures are in `tests/captures/` and `node --test` repeats the comparison. To compare the built-in screens, the test puts the humidity, and in 240x135 the CO2 of the particles screen, in the place that they have there. The captures of 320x170 are also older than "PM" and "2.5" next to the big value, so that label is only checked in 240x135.
 
